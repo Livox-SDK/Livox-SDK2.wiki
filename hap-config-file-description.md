@@ -94,4 +94,4 @@ The customer is responsed for the config.json file, so here are the rules how to
 
 > The log_data_ip is the same as cmd_data_port.
 
-*HAP is not supported right now.*
+*log function is not supported right now.*

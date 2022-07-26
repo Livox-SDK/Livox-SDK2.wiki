@@ -96,7 +96,7 @@
 
 ## 2.1 协议格式
 
-![](D:/D_DOC/protocol/livox_protocol/images/HAP_dot_data.png)
+![](./images/HAP_dot_data.png)
 
 雷达输出点云数据格式：
 

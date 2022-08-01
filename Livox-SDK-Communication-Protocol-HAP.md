@@ -137,11 +137,11 @@
 
 ## 2.3 数据类型
 
-| 数据类型          | 值   | 回波模式           | 坐标格式                    | N          |
-| ----------------- | ---- | ------------------ | --------------------------- | ---------- |
-| IMU Data          | 0    |                    |                             |            |
-| Point Cloud Data1 | 1    | Single Return Mode | Cartesian Coordinate(32bit) |            |
-| Point Cloud Data2 | 2    | Single Return Mode | Cartesian Coordinate(16bit) | 随长度变化 |
+| 数据类型          | 值   | 回波模式           | 坐标格式                    | N    | 数据频率 |
+| ----------------- | ---- | ------------------ | --------------------------- | ---- | -------- |
+| IMU Data          | 0    |                    |                             | 1    | 200kHz   |
+| Point Cloud Data1 | 1    | Single Return Mode | Cartesian Coordinate(32bit) | 96   | 452kHz   |
+| Point Cloud Data2 | 2    | Single Return Mode | Cartesian Coordinate(16bit) | 96   | 452kHz   |
 
 IMU Data：
 

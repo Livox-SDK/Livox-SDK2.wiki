@@ -188,9 +188,9 @@ Point Cloud Data2：
 
 | BIT  | 描述                                                         |
 | ---- | ------------------------------------------------------------ |
-| 4:7  | Reserved                                                     |
-| 2:3  | Point property based on return intensity:<br/>00: Normal<br/>01: High confidence level of the noise<br/>02: Moderate confidence level of the noise<br/>03: Reserved |
-| 0:1  | Point property based on spatial position:<br>0: Normal<br/>1: High confidence level of the noise<br/>2: Moderate confidence level of the noise<br/>3: Low confidence level of the noise |
+| 4:7  | 保留                                                         |
+| 2:3  | 基于强度的点属性: <br>0: 正常点 <br>1: 回波能量噪点置信度高 <br>2: 回波能量噪点置信度中 <br>3: 保留位 |
+| 0:1  | 基于空间位置的点属性: <br>0: 正常点 <br>1: 空间噪点置信度高 <br>2: 空间噪点置信度中 <br>3: 空间噪点置信度低 |
 
 
 
@@ -216,23 +216,23 @@ Point Cloud Data2：
 
 ## 3.2 指令ID
 
-| CMD类型                 | cmd_id | 功能                       |
-| ----------------------- | ------ | -------------------------- |
-| Device Type Search      | 0x0000 | Device Discovery           |
-|                         |        |                            |
-| liDAR Information       | 0x0100 | Pramater Configuration     |
-|                         | 0x0101 | Lidar Information Query    |
-|                         | 0x0102 | Lidar Information Push     |
-|                         |        |                            |
-| Control Related Command | 0x0200 | Request Device Reboot      |
-|                         |        |                            |
-| log                     | 0x0300 | Log File Push              |
-|                         |        |                            |
-| Common Upgrade          | 0x0400 | Request Start to Upgrade   |
-|                         | 0x0401 | Firmware Data Transmission |
-|                         | 0x0402 | Firmware Transmission End  |
-|                         | 0x0403 | Get Upgrade Status         |
-|                         |        |                            |
+| CMD类型      | cmd_id | 功能             |
+| ------------ | ------ | ---------------- |
+| 设备类型查询 | 0x0000 | 广播发现         |
+|              |        |                  |
+| 雷达信息     | 0x0100 | 参数信息配置     |
+|              | 0x0101 | 雷达信息查询     |
+|              | 0x0102 | 雷达信息推送     |
+|              |        |                  |
+| 控制相关     | 0x0200 | 请求设备重启     |
+|              |        |                  |
+| log相关      | 0x0300 | log文件推送      |
+|              |        |                  |
+| 通用升级     | 0x0400 | 请求开始升级     |
+|              | 0x0401 | 固件数据传输     |
+|              | 0x0402 | 固件传输结束     |
+|              | 0x0403 | 获取固件升级状态 |
+|              |        |                  |
 
 
 

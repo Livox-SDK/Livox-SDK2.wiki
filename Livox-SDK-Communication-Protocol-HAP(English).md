@@ -7,9 +7,10 @@
 | 20220519 | v1.0 | 1. Initialized version |
 | 20220530 | v1.1 | 1. Merge status and parameter `key_value` information fields<br />2. The information push command supports pushing LiDAR parameter information and status information |
 | 20220602 | v1.2 | 1. Add `log` related commands |
-| 20220622 | v1.3 | 1. Port 56000 only supports discovery by broadcasting command. Discovery by broadcasting command `ack` adds the control command port field of the current LiDAR |
+| 20220622 | v1.3 | 1. Port 56000 only supports discovery command by broadcasting. Discovery command by broadcasting `ack` adds the control command port field of the current LiDAR |
 | 20220628 | v1.4 | 1. Update working status description |
 | 20220629 | v1.4.1 | 1. Add `firmware type` to `key value list` |
+| 20220914 | v1.4.2 | 1. Add the status_code |
 
 <div style="page-break-after: always;"></div>
 
@@ -27,24 +28,26 @@ There are two types of data protocols between the user and the LiDAR, see as bel
 
 **Point cloud data protocol:**
 
-- Point cloud data output by LiDAR sampling;
+- Point cloud data;
 
-- LiDAR internal IMU data.
+- IMU data.
 
-  For details, see [2.3 Data Types](##2.3-Data-Types).
+  For details, see [2.3 Data Types](#2.3-Data-Types).
 
 **Control command protocol:**
 
 - Configure and query LiDAR parameters;
 
-- LiDAR status push;
+- LiDAR reset;
 
-- Upgrade related;
+- Push and query LiDAR status;
 
-  For details, see [4 Command Details](#4-Command-Details)
+- Upgrade LiDAR;
+
+  For details, see [4 CMD Detials](#4-CMD-Detials)
   
 
-Both protocols are encapsulated in the data segment of UDP, and the protocol data is **Little-endian**.
+Both protocols are encapsulated using UDP data segments, and the protocol data is **Little-endian**.
 
 
 
@@ -53,14 +56,14 @@ Both protocols are encapsulated in the data segment of UDP, and the protocol dat
 
 ![](./images/hap_state_machine_english.png)
 
-**state machine switch**
+**state machine**
 
 1. For SELFCHECK, it takes at most 5s ; For MOTORSTARUP, it takes at most 10s;
 2. The dotted line state(SELFCHECK, MOTORSTARUP, MOTORSTOP, ERROR) is the target state that the user cannot actively switch;
 3. The dotted arrow is the logic automatically realized by the LiDAR according to the external control conditions, external environment and internal actual working conditions;
-4. In any state except the error state, if an error is detected, it will automatically switch to the error state;
-5. In any state, if a user request to enter the sleep state is received and the sleep conditions are met, the sleep state is entered;
-6. After the user sends an upgrade request, the LiDAR automatically jumps to the upgrade state (not shown in the figure);
+4. In any state except the ERROR state, if an error is detected, it will automatically switch to the ERROR state;
+5. In any state, if a user request to enter the SLEEP state is received and the sleep conditions are met, the SLEEP state is entered;
+6. After the user sends an upgrade request, the LiDAR automatically jumps to the UPGRADE state (not shown in the figure);
 7. The LiDAR state is specifically defined as follows:
 
 
@@ -68,7 +71,7 @@ Both protocols are encapsulated in the data segment of UDP, and the protocol dat
 | ----------- | ------ | ---------------- |
 | SAMPLING    | 0x01   | The LiDAR sends point cloud & IMU data in this state(if it support the IMU function) |
 | IDLE        | 0x02   | LiDAR is idle, waiting for user action             |
-| SLEEP       | 0x03   | HAP(TX) version does not support this state, only HAP(T1) version supports it;<br>After the user requests the LiDAR to enter the sleep state, the LiDAR detects whether the network cable is disconnected. If disconnected, the LiDAR cuts off the main power supply and enters to the sleep state ( Only keep the LiDAR Ethernet PHY active to detect Ethernet wake-up signals)          |
+| SLEEP       | 0x03   | HAP(TX) version does not support this state, only HAP(T1) version supports it;<br>After the user requests the LiDAR to enter the SLEEP state, the LiDAR detects whether the network cable is disconnected. If disconnected, the LiDAR cuts off the main power supply and enters to the SLEEP state ( Only keep the LiDAR Ethernet PHY active to detect Ethernet wake-up signals)          |
 | ERROR       | 0x04   | LiDAR error, automatically switch to this state         |
 | SELFCHECK   | 0x05   | When powered on, the LiDAR automatically enters this mode to perform power-on self-test. If there is any abnormality, it will automatically switch to **ERROR state**, otherwise it will switch to **IDLE state**        |
 | MOTORSTARUP | 0x06   | When the LiDAR is in **IDLE state**, if the user requests **SAMPLING state**, the LiDAR will first enter this state to start the motor. When the motor speed is stable, the LiDAR automatically switches to **SAMPLING state**         |
@@ -81,8 +84,8 @@ The source port and destination port are explained as follows according to the d
 
 | Data Type | Transmission Direction | LiDAR Port | Host Computer Port | Transmission Type | Transmission Protocol |
 | -------- | ------------------ | -------- | ---------- | --------- | --------- |
-| Device Type Query | LiDAR <----> Host Computer | 56000 | Any | Broadcast | UDP |
-| LiDAR Information<br>Control Command<br> | LiDAR ---> Host Computer | 56000 | any | Unicast | UDP |
+| Device Type Query | LiDAR <---> Host Computer | 56000 | Any | Broadcast | UDP |
+| LiDAR Information<br>Control Command<br> | LiDAR <---> Host Computer | 56000 | any | Unicast | UDP |
 | Point Cloud Data | LiDAR ---> Host Computer  | 57000 | 57000 | Default is unicast | UDP |
 | IMU Data         | LiDAR ---> Host Computer  | 58000 | 58000 | Default is unicast | UDP |
 | LOG Data         | LiDAR <---> Host Computer | 59000 | 59000 | Unicast         | UDP |
@@ -105,17 +108,17 @@ Point cloud data format:
 | ------------- | ------------ | ----------- | ------------------------------------------------------------ |
 | version       | 0 | 1 | Package protocol version: currently 0. |
 | length        | 1 | 2 | The length of the entire UDP data segment starting from `version`. |
-| time_interval | 3 | 2 | Intra-frame point cloud sampling time (Unit: 0.1us);<br>In this frame of point cloud data, the time of the last point minus the time of the first point. <br>**Note**: for imu data, this field is 0 |
+| time_interval | 3 | 2 | Intra-frame point cloud sampling time (Unit: 0.1us);<br>In this frame of point cloud data, the time of the last point minus the time of the first point. <br>**Note**: for IMU data, this field is 0 |
 | dot_num       | 5 | 2 | The current UDP packet data field contains the number of points. |
 | udp_cnt       | 7 | 2 | Point cloud UDP packet count, each UDP packet is incremented by 1 in turn, and cleared to 0 at the beginning of the point cloud frame. |
-| frame_cnt     | 9 | 1 | Point cloud frame count, plus 1 for each frame of point cloud (10Hz/15Hz, etc.);<br />For non-repeating scans, this field is invalid. <br>**Note**: HAP is 0 in this field  |
-| data_type     | 10 | 1 | Data type. For details, see [2.3 Data Types](##2.3-Data-Types). |
-| time_type     | 11 | 1 | Timestamp type. For details, see [2.2 Timestamp](##2.3-Timestamp). |
+| frame_cnt     | 9 | 1 | Point cloud frame count, plus 1 for each frame of point cloud (10Hz/15Hz, etc.);<br />For non-repeating scans, this field is invalid. <br>**Note**: HAP LiDAR keeps 0 in this field  |
+| data_type     | 10 | 1 | Data type. For details, see [2.3 Data Types](#2.3-Data-Types). |
+| time_type     | 11 | 1 | Timestamp type. For details, see [2.2 Timestamp](#2.3-Timestamp). |
 | pack_info     | 12 | 1 | Bit0-1: safety_info.<br/> 0: the whole package is trusted;<br/> 1: the whole package is not trusted;<br/> 2: the non-zero point is trusted; <br/><br/>Bit2-3: tag type.<br/>Point cloud tag type.for HAP this field is 0<br/><br/>Bit4-7: reserved. |
 | reserved      | 13 | 11 | Reserved. |
-| crc32         | 24 | 4 | Timestamp + data segment check code, using CRC-32 algorithm. For details, see [CRC Algorithm](##CRC-Algorithm). |
-| timestamp     | 28 | 8 | Point cloud timestamp. For details, see [2.2 Timestamp](##2.3-Timestamp). |
-| data          | 36 | -- | Data information. For details, see [2.3 Data Types](##2.3-Data-Types). |
+| crc32         | 24 | 4 | Timestamp + data segment check code, using CRC-32 algorithm. For details, see [CRC Algorithm](#CRC-Algorithm). |
+| timestamp     | 28 | 8 | Point cloud timestamp. For details, see [2.2 Timestamp](#2.3-Timestamp). |
+| data          | 36 | -- | Data information. For details, see [2.3 Data Types](#2.3-Data-Types). |
 
 **Note**: 
 
@@ -162,7 +165,7 @@ Point Cloud Data1:
 | y               | 4          | int32_t  | X axis, unit: mm            |
 | z               | 8          | int32_t  | Z axis, unit: mm            |
 | Reflectivity    | 12         | uint8_t  | Reflectivity              |
-| Tag Information | 13         | uint8_t  | According to the point cloud frame header `pack_info.tag_type` field, match the specific tag type. For details, see [2.4 Tag Information](##2.4-Tag-Information). |
+| Tag Information | 13         | uint8_t  | According to the point cloud frame header `pack_info.tag_type` field, match the specific tag type. For details, see [2.4 Tag Information](#2.4-Tag-Information). |
 
 Point Cloud Data2: 
 
@@ -172,7 +175,7 @@ Point Cloud Data2:
 | y               | 2          | int16_t  | Y axis, unit: 10mm          |
 | z               | 4          | int16_t  | Z axis, unit: 10mm          |
 | Reflectivity    | 6          | uint8_t  | Reflectivity              |
-| Tag Information | 7          | uint8_t  | According to the point cloud frame header `pack_info.tag_type` field, match the specific tag type. For details, see [2.4 Tag Information](##2.4-Tag-Information). |
+| Tag Information | 7          | uint8_t  | According to the point cloud frame header `pack_info.tag_type` field, match the specific tag type. For details, see [2.4 Tag Information](#2.4-Tag-Information). |
 
 **Note:**
 
@@ -206,13 +209,13 @@ Point Cloud Data2:
 | version     | 1          | 1    | Protocol version, 0 for current version.                                         |
 | length      | 2          | 2    | Length of frame; <br />The number of bytes from beginning of `sof` to end of entire `data` segment. Max value: 1400. |
 | seq_num     | 4          | 4    | This field is incremented by 1 for each new REQ request message; <br />This field of ACK message is the same as REQ and can be used for message matching. |
-| cmd_id      | 8          | 2    | Different types of messages are distinguished by this field, For details, see [3.2 CMD ID](##3.2-CMD-ID)  |
+| cmd_id      | 8          | 2    | Different types of messages are distinguished by this field, For details, see [3.2 CMD ID](#3.2-CMD-ID)  |
 | cmd_type    | 10         | 1    | Command Type: <br/>0x00: REQ, actively send data request;<br/>0x01: ACK, response to REQ data. |
 | sender_type | 11         | 1    | The sender's device type: <br/>0x00: Host computer, <br/>0x01: LiDAR. |
 | resv        | 12         | 6    | Reserved.                                                         |
 | crc16       | 18         | 2    | Frame header checksum, check data starts from sof to crc16 (not included), 18 bytes in total. For details, see [CRC Algorithm](#6-Appendix) |
 | crc32       | 20         | 4    | Frame data checksum. For details, see [CRC Algorithm](#6-Appendix) <br/> |
-| data        | 24         | n    | [4 CMD Detials](#4-CMD-Detials).                                 |
+| data        | 24         | n    | see [4 CMD Detials](#4-CMD-Detials).                                 |
 
 ## 3.2 CMD ID
 
@@ -255,7 +258,7 @@ ACK
 | data | ret_code      | 0          | uint8_t     | Return code <br>(For details, see [Return Code](#6-Appendix)                 |
 |      | dev_type      | 1          | uint8_t     | LiDAR type                                                     |
 |      | serial_number | 2          | uint8_t[16] | LiDAR SN                                                      |
-|      | lidar_ip      | 18         | uint8_t[4]  | LiDAR IP address<br/> Example: AA.BB.CC.DD<br/> lidar_ip[0] = AA<br/> lidar_ip[1] = BB<br/> lidar_ip[2] = CC<br/> lidar_ip[3] = DD |
+|      | lidar_ip      | 18         | uint8_t[4]  | LiDAR IP address<br/> E.g: AA.BB.CC.DD<br/> lidar_ip[0] = AA<br/> lidar_ip[1] = BB<br/> lidar_ip[2] = CC<br/> lidar_ip[3] = DD |
 |      | cmd_port      | 22         | uint16_t    | LiDAR command port   <br>HAP is 56000(can' t be changed)        |
 
 ## 4.2 LiDAR Information
@@ -321,7 +324,7 @@ LiDAR push Actively
 |      | rsvd           | 2          | uint16_t |      |
 |      | key_value_list | 4          | --       |      |
 
-HAP pushes the following information every one second:
+The HAP pushes the following information every second:
 
 - 0x800E
 
@@ -345,28 +348,29 @@ Specific meanings to `key_value_list` are as follows:
 
 | Number(key) |  Name             | Length | Type    | Content                                           | Whether the following commands are supported |
 | --------------- | --------------------- | -------- | ----------- | ------------------------------------------------------------ | -------------------------------------------------- |
-| 0x0000          | pcl_data_type         | 1        | uint8_t     | Type of point cloud data, For details, see[2.3 Data Types](##2.3-Data-Types): <br/>0x01: Cartesian coordinate(32bits)<br/>0x02: Cartesian coordinate(16bits)<br/>**Note**: This value is not allowed to be set during sampling, and default 0x01 is restored after restarting. | 0x100: Y<br/>0x101: Y<br>0x102: N       |
-| 0x0001          | pattern_mode          | 1        | uint8_t     | Pattern mode: <br/>0x00: Non-repetitive scan<br/>0x01: Repetitive scan<br/>**Note**: After setting, the LiDAR needs to be restarted, default is 0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0003          | point_send_en         | 1        | uint8_t     | Point cloud send enable<br>0x00:Send point cloud in working mode;<br>0x01:Do not send point cloud in working mode<br>**Note**: The function takes effect in real time, and the default will be restored after restarting 0x00. | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0004          | lidar_ipcfg           | 12       | uint8_t[12] | LiDAR IP address configuration<br/>LiDAR IP address: AA.BB.CC.DD<br/>    data[0]: AA<br/>    data[1]: BB<br/>    data[2]: CC<br/>    data[3]: DD<br/>IPV4 subnet mask<br/>    data[4-7]<br/>IPV4 gateway<br/>    data[8-11]<br>**Note**: <br/>1. After setting, the LiDAR needs to be restarted, default is 192.168.1.100<br>2. The IP can not be set to gateway(xx.xx.xx.1) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0006          | ponitcloud_host_ipcfg | 8        | uint8_t[8]  | IP address configuration for pushing LiDAR point cloud data<br />data[0-3]Destination address: AA.BB.CC.DD<br/>data[4-5]Destination port<br/>data[6-7]Source port<br/>**Note**: <br>1. The set IP will not be saved to flash. To specify an IP address, it must be configured every time the power is turned on.<br>2. The IP address of IMU data push will also be updated to this address<br>3. Port setting is not supported, only port query is supported. The HAP point cloud port is fixed at 57000<br>4. If this value is not set, LiDAR will automatically identify the destination IP.<br>5. IP cannot be set to 0.0.0.0 or 255.255.255.255 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0007 | imu_host_ipcfg | 8 | uint8_t[8] | IP address configuration for pushing LiDAR IMU data<br />data[0-3]Destination address: AA.BB.CC.DD<br/>data[4-5]: Destination port<br/>data[6-7]: Source port<br/>**Note**: <br>1. The set IP will not be saved to flash. To specify an IP address, it must be configured every time the power is turned on.<br>2. The IP address of the point cloud data push will also be updated to this address.<br>3. Port setting is not supported, only port query is supported. IMU port is fixed at 58000<br>4. If this value is not set, LiDAR will automatically identify the destination IP.<br>5. IP cannot be set to 0.0.0.0 or 255.255.255.255 | 0x100: Y<br/>0x101: Y<br/>0x102: N |
-| 0x0012          | install_attitude      | 24       |             | Installation location of LiDAR on user device.<br />This information is not processed internally by LiDAR.<br />Format:<br />{<br />    float roll_deg;<br />    float pitch_deg;<br />    float yaw_deg;<br />    int x_mm;<br />    int y_mm;<br />    int z_mm;<br />} | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0013          | blind_spot_set        | 4        | uint32_t    | Blind spot set(cm)<br>**Note**: <br> 1. The range is 50-200cm, default is 50cm.<br> 2. Save in ROM, take effect in real time.<br> 3. It is not recommended to set this value in sampling state. | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0000          | pcl_data_type         | 1        | uint8_t     | Type of point cloud data, For details, see[2.3 Data Types](#2.3-Data-Types): <br/>0x01: Cartesian coordinate(32bits)<br/>0x02: Cartesian coordinate(16bits)<br/>**Note**: This value is not allowed to be set during sampling, and default 0x01 is restored after rebooting. | 0x100: Y<br/>0x101: Y<br>0x102: N       |
+| 0x0001          | pattern_mode          | 1        | uint8_t     | Pattern mode: <br/>0x00: Non-repetitive scan<br/>0x01: Repetitive scan<br/>**Note**: After setting, the LiDAR needs to reboot, the default value is 0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0003          | point_send_en         | 1        | uint8_t     | Point cloud send enable<br>0x00:Send point cloud in working mode;<br>0x01:Do not send point cloud in working mode<br>**Note**: The function takes effect in real time, and the default value 0x00 will be restored after rebooting | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0004          | lidar_ipcfg           | 12       | uint8_t[12] | LiDAR IP address configuration<br/>LiDAR IP address: AA.BB.CC.DD<br/>    data[0]: AA<br/>    data[1]: BB<br/>    data[2]: CC<br/>    data[3]: DD<br/>IPV4 subnet mask<br/>    data[4-7]<br/>IPV4 gateway<br/>    data[8-11]<br>**Note**: <br/>1. After setting, the LiDAR needs to be rebooted, the default value is 192.168.1.100<br>2. The IP can not be set to gateway(xx.xx.xx.1) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0006          | ponitcloud_host_ipcfg | 8        | uint8_t[8]  | Configure the remote IP address for pushing LiDAR point cloud data<br />data[0-3]Destination address: AA.BB.CC.DD<br/>data[4-5]Destination port<br/>data[6-7]Source port<br/>**Note**: <br>1. The set IP will not be saved to flash. If you need to specify an IP address, you need to configure the parameters before each power-on.<br>2. The IP address of the IMU data push will also be updated to this address; <br>3. Port setting is not supported, only port query is supported. The HAP point cloud port is fixed at 57000<br>4. If this value is not set, LiDAR will automatically identify the destination IP.<br>5. IP cannot be set to 0.0.0.0 or 255.255.255.255 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0007 | imu_host_ipcfg | 8 | uint8_t[8] | Configure the remote IP address for pushing LiDAR IMU data<br />data[0-3]Destination address: AA.BB.CC.DD<br/>data[4-5]: Destination port<br/>data[6-7]: Source port<br/>**Note**: <br>1. The set IP will not be saved to flash. If you need to specify an IP address, you need to configure the parameters before each power-on.<br>2. The IP address pushed by the point cloud data will also be updated to this address.<br>3. Port setting is not supported, only port query is supported. IMU port is fixed at 58000<br>4. If this value is not set, LiDAR will automatically identify the destination IP.<br>5. IP cannot be set to 0.0.0.0 or 255.255.255.255 | 0x100: Y<br/>0x101: Y<br/>0x102: N |
+| 0x0012          | install_attitude      | 24       |             | Installation location of LiDAR on the user's system.<br />This information is not processed internally by LiDAR.<br />Format:<br />{<br />    float roll_deg;<br />    float pitch_deg;<br />    float yaw_deg;<br />    int x_mm;<br />    int y_mm;<br />    int z_mm;<br />} | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0013          | blind_spot_set        | 4        | uint32_t    | Blind spot set(cm)<br>**Note**: <br> 1. The range is 50-200cm, default is 50cm.<br> 2. Save in ROM, take effect in real time.<br> 3. It is not recommended to set this value in SAMPLING state. | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | RSVD            |                       |          |             |                                                              |                                                    |
-| 0x001A          | work_tgt_mode         | 1        | uint8_t     | LiDAR target working mode, For details, see[1.2 LiDAR Working Status](##1.2-LiDAR-Working-Status) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x001B          | glass_heat            | 1        | uint8_t     | Glass heating enable option<br/>0: Disable<br/>1: Enable<br>**Note**: <br>  1. The heating can only be turned on for a maximum of 3 minutes at a time, otherwise the window heating mode will be automatically exited, and the heating request will not be responded to during this power-on cycle. The default value is 0x00.<br>  2. Heating will not be performed in error state. | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x001C      | imu_data_en       | 1    | uint8_t | 0x00: Disable IMU data push<br/>0x01: Enable IMU data push<br>**Note**: <br>  The HAP Tx version defaults to 0x01.<br>  This parameter is invalid in HAP T1 version. | 0x100: Y<br/>0x101: Y<br/>0x102: N      |
-| 0X001D          | fusa_en               | 1        | uint8_t     | 0x00: Disable fusa diagnostic function<br/>0x01: Enable fusa diagnostic function<br>**Note**: It takes effect after restart, and the default value is 0x00. | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x001A          | work_tgt_mode         | 1        | uint8_t     | setting the LiDAR's target working mode, For details, see[1.2 LiDAR Working Status](#1.2-LiDAR-Working-Status) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x001B          | glass_heat            | 1        | uint8_t     | Glass heating enable option<br/>0: Disable<br/>1: Enable<br>**Note**: <br>  1. The heating can only be turned on for a maximum of 3 minutes at a power cycle time, otherwise the window heating mode will be automatically exited, and the heating request will not be responded . The default value is 0x00.<br>  2. Heating will not be performed in ERROR state. | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x001C      | imu_data_en       | 1    | uint8_t | 0x00: Disable IMU data push<br/>0x01: Enable IMU data push<br>**Note**: <br>  For HAP Tx version, the  default value is 0x01.<br>  For HAP T1 version, the parameter is invalid . | 0x100: Y<br/>0x101: Y<br/>0x102: N      |
+| 0X001D          | fusa_en               | 1        | uint8_t     | 0x00: Disable `fusa` diagnostic function<br/>0x01: Enable `fusa` diagnostic function<br>**Note**: It takes effect after reboot, and the default value is 0x00. | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x8000          | sn                    | 16       | uint8_t[16] | String type(Use '\0' padding for less than 16 bits)<br/>LiDAR SN(Use '\0' padding for less than 16 bits) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x8001          | product_info          | 64       | char[64]    | String type(Use '\0' padding for less than 32 bits)<br/>LiDAR type + LiDAR production date<br/>Example: "HAP 1990/01/25" | 0x100: N<br/>0x101: Y<br/>0x102: N         |
+| 0x8001          | product_info          | 64       | char[64]    | String type(Use '\0' padding for less than 32 bits)<br/>LiDAR type + LiDAR production date<br/>E.g: "HAP 1990/01/25" | 0x100: N<br/>0x101: Y<br/>0x102: N         |
 | 0x8002          | version_app           | 4        | uint8_t[4]  | App firmware version number: aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8003          | version_loader        | 4        | uint8_t[4]  | Loader firmware version number: aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8004          | version_hardware      | 4        | uint8_t[4]  | Hardware version number: aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8005          | mac                   | 6        | uint8_t[6]  | LiDAR MAC address: aa:bb:cc:dd:ee:ff<br/>data[0]: aa<br/>data[1]: bb<br/>data[2]: cc<br/>data[3]: dd<br/>data[4]: ee<br/>data[5]: ff | 0x100: N<br/>0x101: Y<br/>0x102: N          |
-| 0x8006          | cur_work_state        | 1        | uint8_t     | Current working state of LiDAR, For details, see[1.2 LiDAR Working Status](##1.2-LiDAR-Working-Status) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
-| 0x800E          | lidar_diag_status     | 2        | uint16_t    | LiDAR diag status code:<br/>  bit[0-3]:  **system module**(Related to software and hardware of main controller)<br/>  bit[4-7]: **Scan module**(Related to optical path control and angle detection)<br/>  bit8-11: **Ranging module**(Related to control of transmit/receive, peripheral circuits, processing of original signals)<br/>  bit12-15: **Communication module**(Related to software and hardware of communication, time synchronization)<br/>The  status of **xx module** is defined as below: <br/>0: normal <br/>1: warning<br/>2: error<br/>3: safety_err<br/>4-7: resv | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
-| 0x800F         | lidar_flash_status    | 1        | uint8_t     | Flash status: <br/>0: idle<br/>1:busy<br>**Note:** Before requesting a restart or powering off the LiDAR, make sure that the FLASH is not in a busy state, otherwise it may cause data loss. | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
+| 0x8006          | cur_work_state        | 1        | uint8_t     | Current working state of LiDAR, For details, see[1.2 LiDAR Working Status](#1.2-LiDAR-Working-Status) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
+| 0x800D | status_code | 32 | uint8_t[32] | Each of the bit corresponds an abnormal：<br>0= no error<br>1= error<br>For detail information, please see (<https://github.com/Livox-SDK/Livox-SDK2/wiki/hap-status-code>) |  |
+| 0x800E          | lidar_diag_status     | 2        | uint16_t    | LiDAR diag status code:<br/>  bit[0-3]:  **system module**<br/>  bit[4-7]: **Scan module**<br/>  bit8-11: **Ranging module**<br/>  bit12-15: **Communication module**<br/>The  status of **xx module** is defined as below: <br/>0: normal <br/>1: warning<br/>2: error<br/>3: safety_err<br/>4-7: resv | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
+| 0x800F         | lidar_flash_status    | 1        | uint8_t     | Flash status: <br/>0: idle<br/>1: busy<br>**Note:** Before requesting reboot or power off the LiDAR, please make sure that the FLASH is not in the busy state, otherwise it may cause data loss. | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x8010 | fw_tpye | 1 | uint8_t | Firmware type: <br>0= loader<br>1= app1<br>2= app2 | 0x100: N<br/>0x101: Y<br/>0x102: N |
 
 
@@ -397,7 +401,7 @@ Request
 
 | CMD  | Name    | Offset (byte) | Data Type     | Description                                                         |
 | ---- | ------- | ---------- | -------- | ------------------------------------------------------------ |
-| data | timeout | 0          | uint16_t | reboot time delay, the uint is ms<br>the range is 100ms~2000ms |
+| data | time_delay | 0          | uint16_t | reboot time delay, the uint is ms<br>the range is 100ms~2000ms |
 
 ACK
 
@@ -515,13 +519,13 @@ ACK
 
 # 5 User Guide
 
-1. Check whether the LiDAR network cable is connected and the the supply power (12V DC) to the LiDAR is ok;
-2. The host computer sends a broadcast discovery command to obtain LiDAR IP address to get the control command port and other information for information transmission in the following steps;
-3. The parameter configuration of the LiDAR must be carried out before the LiDAR enters the sampling state. If the configured parameters need to be saved in flash (such as LiDAR IP /scanning mode configuration), restart the LiDAR after configuration, and then query whether the relevant parameters have taken effect after restart;
-4. The host computer configures the `work_tgt_mode` to 0x01 (sampling state) through the 0x100 command to enable the LiDAR to start sampling;
+1. Check whether the LiDAR network cable is connected and the supply power (12V DC) to the LiDAR is ok;
+2. The host computer sends a discovery command by broadcasting to obtain the LiDAR IP address and control command port number and other information. It is used for the following message sending;
+3. The parameters configuration of the LiDAR must be carried out before the LiDAR enters to the SAMPLING state. If the configured parameters need to be saved in flash (such as LiDAR IP /scanning mode configuration), reboot the LiDAR after configuration, and then query whether the relevant parameters have taken effect after reboot;
+4. The host computer configures the `work_tgt_mode` to 0x01 (SAMPLING state) through the 0x100 command to enable the LiDAR sampling;
 5. The host computer obtains point cloud data & IMU data;
-6. The host computer configures the `work_tgt_mode` to 0x02 (standby state) through the 0x100 command, so that the LiDAR stops sampling;
-7. Reboot or power off the LiDAR. Before performing this operation, you need to query the LiDAR `fls_status`. If the LiDAR is in busy state, you need to wait for the LiDAR to complete the storage before reboot or powering off.
+6. The host computer configures the `work_tgt_mode` to 0x02 (IDLE state) through the 0x100 command to stop the LiDAR sampling;
+7. Before reboot or powering off the LiDAR, you need to query the LiDAR `fls_status`. If the LiDAR is in busy state, you need to wait until the `fls_status` is in idle state.
 
 
 

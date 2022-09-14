@@ -11,6 +11,7 @@
 | 20220622 | v1.3 | 1.56000端口仅支持广播发现命令，广播发现命令ack新增当前雷达的控制指令字段 |
 | 20220628 | v1.4 | 1. 更新工作状态描述 |
 | 20220629 | v1.4.1 | 1. key value list 增加 firmware type 新键值 |
+| 20220914 | v1.4.2 | 1. 增加status_code |
 
 <div style="page-break-after: always;"></div>
 
@@ -365,6 +366,7 @@ the format of the `key_value_list` ：
 | 0x8004          | version_hardware      | 4        | uint8_t[4]  | 硬件版本号：aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8005          | mac                   | 6        | uint8_t[6]  | 雷达MAC地址：aa:bb:cc:dd:ee:ff<br/>data[0]: aa<br/>data[1]: bb<br/>data[2]: cc<br/>data[3]: dd<br/>data[4]: ee<br/>data[5]: ff | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8006          | cur_work_state        | 1        | uint8_t     | 当前工作状态，详见[雷达状态](#1.2-雷达工作状态) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
+| 0x800D | status_code | 32 | uint8_t[32] | 每个BIT对应一个故障：<br>0= no error<br>1= error<br>详细信息见(<https://github.com/Livox-SDK/Livox-SDK2/wiki/hap-status-code>) |  |
 | 0x800E          | lidar_diag_status     | 2        | uint16_t    | 雷达诊断状态码<br/>模块状态异常等级：<br/>0: normal <br/>1: warning<br/>2: error<br/>3: safety_err<br/>struct diag_status{<br/>bit[0-3]:  系统模块(主控软硬件相关)<br/>bit[4-7]: 扫描模块(光路控制及角度检测相关)<br/>bit[8-11]: 测距模快(发射/接收控制及外围电路、原始信号处理相关)<br/>bit[12-15]: 通信模块(通讯相关软硬件，时间同步)<br/>}<br/> | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x800F         | lidar_flash_status    | 1        | uint8_t     | flash状态：<br/>0: idle<br/>1:busy<br>**Note:** 请求重启或者给雷达断电前，需确保FLASH非busy状态，否则可能导致数据丢失 | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x8010 | fw_tpye | 1 | uint8_t | 固件类型：<br>0= loader<br>1= app1<br>2= app2 | 0x100: N<br/>0x101: Y<br/>0x102: N |

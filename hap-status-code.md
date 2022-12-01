@@ -11,7 +11,7 @@ The length of the HAP status_code is 32 bytes , for byte0-byte4 are defined as b
 | byte0 | bit6 | system module error                             | report this issue to LIVOX with the log file                 |
 | byte0 | bit7 | system module error                             | report this issue to LIVOX with the log file                 |
 | byte1 | bit0 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte1 | bit1 | The temperature of the lidar is out of range    | check whether the ambient temperature is normal(-40~130 degree) |
+| byte1 | bit1 | The temperature of the lidar is out of range    | check whether the ambient temperature is normal(-40~85 degree) |
 | byte1 | bit2 | system module error                             | report this issue to LIVOX with the log file                 |
 | byte1 | bit3 | system module warning                           | report this issue to LIVOX with the log file                 |
 | byte1 | bit4 | The window heater is abnormal                   | the custom can use the point cloud data function, but should report this issue to LIVOX with the log file |
@@ -30,7 +30,7 @@ The length of the HAP status_code is 32 bytes , for byte0-byte4 are defined as b
 | byte3 | bit1 | system module error                             | report this issue to LIVOX with the log file                 |
 | byte3 | bit2 | system module warning                           | report this issue to LIVOX with the log file                 |
 | byte3 | bit3 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte3 | bit4 | The temperature of the lidar is out of range    | check whether the ambient temperature is normal(-40~130 degree) |
+| byte3 | bit4 | The temperature of the lidar is out of range    | check whether the ambient temperature is normal(-40~85 degree) |
 | byte3 | bit5 | The supply voltage of the lidar is out of range | check whether the supply voltage is normal(9.0~32v)          |
 | byte3 | bit6 | system module error                             | report this issue to LIVOX with the log file                 |
 | byte3 | bit7 | The lidar received command CRC is abnormal      | the custom should check whether the CRC of the command from host is correctly |

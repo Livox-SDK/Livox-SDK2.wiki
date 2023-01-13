@@ -401,9 +401,9 @@ Request：Lidar
 
 | CMD  | 名称         | 偏移(byte) | 数据类型 | 描述                                                         |
 | ---- | ------------ | ---------- | -------- | ------------------------------------------------------------ |
-| data | log_type     | 0          | uint8_t  | 日志类型: <br/>0 : 实时log<br/>1 : 实时异常log<br/>2 : 实时 raw data log<br/>3 : flash log<br/> |
+| data | log_type     | 0          | uint8_t  | 日志类型: <br/>0 : 实时log<br/>1 : 异常log<br/>              |
 |      | file_index   | 1          | uint8_t  | 文件索引号                                                   |
-|      | file_num     | 2          | uint8_t  | log_type为flash log此字段有效，表示flash log文件数目         |
+|      | rsvd         | 2          | uint8_t  |                                                             |
 |      | flag         | 3          | uint8_t  | bit 0: <br/>值为1表示需要ack<br/>bit 1: <br/>值为1表示创建文件<br/>bit 2: <br/>值为1表示结束文件<br/>注：雷达发送创建文件，发送配置信息头，结束文件数据包时，需要置位ack位 |
 |      | timestamp    | 4          | uint32_t | unix时间戳，表示从1970年1月1日00：00：00所经过的秒数。<br/>上位机创建log文件时，通过以下格式命名log文件<br/>log\_<log_type_name>\_<file_index>\_<system_time>.dat<br/>示例: log_fully_log_1_20220613203140.dat   <br/><system_time>为timestamp转换后的系统时间。假如雷达返回的timestamp为0，上位机则不对timestamp进行转换，直接使用上位机系统时间进行命名 |
 |      | rsvd         | 8          | uint16_t |                                                              |

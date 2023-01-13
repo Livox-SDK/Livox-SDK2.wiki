@@ -11,6 +11,7 @@
 | 20220628 | v1.4 | 1. Update working status description |
 | 20220629 | v1.4.1 | 1. Add `firmware type` to `key value list` |
 | 20220914 | v1.4.2 | 1. Add the status_code |
+| 20230113 | v1.4.3 | 1. Update 0x0300 command data info |
 
 <div style="page-break-after: always;"></div>
 

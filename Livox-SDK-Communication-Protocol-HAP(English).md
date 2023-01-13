@@ -419,9 +419,9 @@ Request: Lidar
 
 | CMD  | Name         | Offset (byte) | Data Type | Description                                                         |
 | ---- | ------------ | ---------- | -------- | ------------------------------------------------------------ |
-| data | log_type     | 0          | uint8_t  | Log type: <br/>0 : real-time log<br/>1 : real-time exception log<br/>2 : real-time raw data log<br/>3 : flash log<br/> |
+| data | log_type     | 0          | uint8_t  | Log type: <br/>0 : real-time log<br/>1 : exception log <br/> |
 |      | file_index   | 1          | uint8_t  | File index                                                   |
-|      | file_num     | 2          | uint8_t  | When `log_type` is flash log, this field is valid and indicates the number of flash log files.         |
+|      | rsvd         | 2          | uint8_t  |                                                              |
 |      | flag         | 3          | uint8_t  | bit 0: <br/>1: need to return an ACK<br/>bit 1: <br/>1: create a file<br/>bit 2: <br/>1: end file<br/>Note: The ack bit needs to be set when the LiDAR sends the create file, configuration header, and end file data packet. |
 |      | timestamp    | 4          | uint32_t | Unix timestamp representing the number of seconds elapsed since January 1, 1970 00:00:00.<br/>When the host computer creates a log file, the log file is named by the following format. <br/>`log\_<log_type_name>\_<file_index>\_<system_time>.dat`<br/>E.g: `log_fully_log_1_20220613203140.dat`   <br/>`<system_time> `is the system time after `timestamp` conversion. If the `timestamp` returned by the LiDAR is 0, the host computer does not convert the `timestamp`, and directly uses the host computer system time for naming. |
 |      | rsvd         | 8          | uint16_t |                                                              |

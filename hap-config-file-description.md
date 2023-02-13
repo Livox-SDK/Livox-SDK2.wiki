@@ -6,10 +6,6 @@ The demo content of config.json file is showed as below:
 
 ​    "HAP": {
 
-​       "device_type" : "HAP",
-
-​       "lidar_ipaddr": "",
-
 ​       "lidar_net_info" : {
 
 ​           "cmd_data_port": 56000,

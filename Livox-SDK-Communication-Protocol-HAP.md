@@ -109,13 +109,13 @@
 | dot_num       | 5          | 2    | 当前UDP包data字段包含点数目：<br>    点云数据为96，IMU数据为1 |
 | udp_cnt       | 7          | 2    | 点云UDP包计数，每个UDP包依次加1，点云帧起始包清0             |
 | frame_cnt     | 9          | 1    | 点云帧计数，每帧点云(10Hz/15Hz等)依次加1<br />对于非重复扫描，此字段无效<br>**Note**: HAP该字段为0 |
-| data_type     | 10         | 1    | 数据类型，详见 [2.3](#2.3-数据类型)                          |
-| time_type     | 11         | 1    | 时间戳类型，详见[2.2](#2.2-时间戳)                           |
+| data_type     | 10         | 1    | 数据类型，详见 [2.3](## 2.3 数据类型)                          |
+| time_type     | 11         | 1    | 时间戳类型，详见[2.2](## 2.2 时间戳)                           |
 | pack_info     | 12         | 1    | bit0-1: 功能安全safety_info<br/>  0x0：整包可信<br/>  0x1：整包不可信;<br/>  0x2：非0点可信 <br/>bit2-3: tag_type, HAP 固定为0<br>bit4-7: rsvd |
 | resv          | 13         | 11   | 保留                                                         |
 | crc32         | 24         | 4    | timestamp+data段校验码，使用CRC-32算法(详见-[CRC算法说明](#6-附录) ) |
-| timestamp     | 28         | 8    | 点云时间戳，详见[2.2](#2.2-时间戳)                           |
-| data          | 36         | --   | 数据信息，详见  [2.3](#2.3-数据类型)                         |
+| timestamp     | 28         | 8    | 点云时间戳，详见[2.2](## 2.2 时间戳)                           |
+| data          | 36         | --   | 数据信息，详见  [2.3](## 2.3 数据类型)                         |
 
 **Note**: 
 
@@ -173,7 +173,7 @@ Point Cloud Data2(单点数据8bytes)：
 | y               | 2          | int16_t  | Y 轴，unit: 10mm          |
 | z               | 4          | int16_t  | Z 轴，unit: 10mm          |
 | Reflectivity    | 6          | uint8_t  | Reflectivity              |
-| Tag Information | 7          | uint8_t  | 详见 [2.4](#2.4-标签信息) |
+| Tag Information | 7          | uint8_t  | 详见 [2.4](## 2.4 标签信息) |
 
 **Note:**
 
@@ -198,7 +198,7 @@ Point Cloud Data2(单点数据8bytes)：
 | version     | 1          | 1    | 协议版本，当前为0                                            |
 | length      | 2          | 2    | 数据帧长度<br />表示从sof开始到整个data段结束的所有字节数，最大值: 1400 |
 | seq_num     | 4          | 4    | 每条新的REQ请求消息此字段递增1；<br />ACK回复消息此字段与REQ相同，可用于消息匹配； |
-| cmd_id      | 8          | 2    | 不同类型的消息通过此字段进行区分，详见[指令ID](#3.2-指令ID)  |
+| cmd_id      | 8          | 2    | 不同类型的消息通过此字段进行区分，详见[指令ID](## 3.2 指令ID)  |
 | cmd_type    | 10         | 1    | 消息类型: <br/>0x00: REQ，主动发送的请求消息;<br/>0x01: ACK，对REQ请求的回复消息; |
 | sender_type | 11         | 1    | 消息发送设备类型：<br>  0：上位机发送消息<br>  1:   雷达发送消息 |
 | resv        | 12         | 6    | 保留                                                         |
@@ -248,7 +248,7 @@ ACK
 |      | dev_type      | 1          | uint8_t     | lidar type                                                   |
 |      | serial_number | 2          | uint8_t[16] | lidar SN                                                     |
 |      | lidar_ip      | 18         | uint8_t[4]  | lidar IP address<br/> sample: AA.BB.CC.DD<br/> user_ip[0] = AA<br/> user_ip[1] = BB<br/> user_ip[2] = CC<br/> user_ip[3] = DD |
-|      | cmd_port      | 22         | uint16_t    | lidar command port<br>HAP is 56000(can' t be changed)        |
+|      | cmd_port      | 22         | uint16_t    | 雷达控制命令发送端口<br>HAP 默认 56000(不支持修改)        |
 
 ## 4.2 雷达信息
 
@@ -338,7 +338,7 @@ the format of the `key_value_list` ：
 
 | KEY | 名称                  | 长度 | 类型 | 描述                                                  | 是否支持如下命令 |
 | --------------- | --------------------- | -------- | ----------- | ------------------------------------------------------------ | -------------------------------------------------- |
-| 0x0000          | pcl_data_type         | 1        | uint8_t     | 雷达点云格式，详见[数据类型](#2.3-数据类型)：<br/>0x01: 直角坐标(32bits)<br/>0x02: 直角坐标(16bits)<br/>**Note**: 采样中不允许设置该值，设置后立即生效，不会保存到flash里面，重启后恢复默认0x01 | 0x100: Y<br/>0x101: Y<br>0x102: N       |
+| 0x0000          | pcl_data_type         | 1        | uint8_t     | 雷达点云格式，详见[数据类型](## 2.3 数据类型)：<br/>0x01: 直角坐标(32bits)<br/>0x02: 直角坐标(16bits)<br/>**Note**: 采样中不允许设置该值，设置后立即生效，不会保存到flash里面，重启后恢复默认0x01 | 0x100: Y<br/>0x101: Y<br>0x102: N       |
 | 0x0001          | pattern_mode          | 1        | uint8_t     | 空间扫描模式: <br/>0x00: 非重复扫描<br/>0x01: 重复扫描<br/>**Note**: 设置后保存到flash里面， 需重启雷达生效，默认0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x0003          | point_send_en         | 1        | uint8_t     | 点云发送控制：<br>0x00:进入工作模式发送点云；<br>0x01:进入工作模式不发送点云<br>**Note**：功能实时生效，不会保存到flash里面，重启后恢复默认0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x0004          | lidar_ipcfg           | 12       | uint8_t[12] | 雷达IP地址配置<br/>雷达IP地址：AA.BB.CC.DD<br/>    data[0]: AA<br/>    data[1]: BB<br/>    data[2]: CC<br/>    data[3]: DD<br/>雷达IPV4 子网掩码<br/>    data[4-7]<br/>雷达IPV4 网关<br/>    data[8-11]<br>**Note**: 设置后保存到flash里面，需重启雷达生效，雷达出厂默认为ip: 192.168.1.100<br/> IP设置要遵循IPv4以太网协议定义的有效IP地址 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
@@ -347,7 +347,7 @@ the format of the `key_value_list` ：
 | 0x0012          | install_attitude      | 24       |             | 雷达在用户装置上的安装位置；<br />雷达内部不处理此信息；仅用于保存到flash中和从flash读取使用<br />格式如下：<br />{<br />    float roll_deg;<br />    float pitch_deg;<br />    float yaw_deg;<br />    int x_mm;<br />    int y_mm;<br />    int z_mm;<br />} | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x0013          | blind_spot_set        | 4        | uint32_t    | 盲区范围设置(cm)<br>**Note**: <br> 1. 范围50~200cm, 默认为50cm<br> 2. 设置保存到flash里面去， 同时实时生效. <br> 3. 不建议在开采样状态下设置该值 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | RSVD            |                       |          |             |                                                              |                                                    |
-| 0x001A          | work_tgt_mode         | 1        | uint8_t     | 雷达目标工作模式(即目标工作状态)，详见[雷达状态](#1.2-雷达工作状态) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x001A          | work_tgt_mode         | 1        | uint8_t     | 雷达目标工作模式(即目标工作状态)，详见[雷达状态](## 1.2 雷达工作状态) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x001B          | glass_heat            | 1        | uint8_t     | 窗口加热开启选项：<br/>0:关闭<br/>1:开启<br>**Note**: <br>  1. 单次最长只能开启加热3分钟，3分钟后自动停止加热， 3分钟内如果收到关闭加热指令会停止加热. <br>  2. 错误状态下不会进行加热<br>  3. 加热命令不会存储到flash里面，实时生效 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x001C      | imu_data_en       | 1    | uint8_t | 0: IMU数据推送关闭<br/>1: IMU数据推动使能<br>**Note**: <br>  HAP Tx版本默认为0x01<br>  HAP T1版本该参数无效<br>  2. IMU设置命令不会存储到flash里面，实时生效 | 0x100: Y<br/>0x101: Y<br/>0x102: N      |
 | 0X001D          | fusa_en               | 1        | uint8_t     | 0: 关闭fusa诊断功能<br/>1: 开启fusa诊断功能<br>**Note**: 配置会存储到flash里面， 重启后生效, 默认为0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
@@ -357,7 +357,7 @@ the format of the `key_value_list` ：
 | 0x8003          | version_loader        | 4        | uint8_t[4]  | Loader固件版本号：aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8004          | version_hardware      | 4        | uint8_t[4]  | 硬件版本号：aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8005          | mac                   | 6        | uint8_t[6]  | 雷达MAC地址：aa:bb:cc:dd:ee:ff<br/>data[0]: aa<br/>data[1]: bb<br/>data[2]: cc<br/>data[3]: dd<br/>data[4]: ee<br/>data[5]: ff | 0x100: N<br/>0x101: Y<br/>0x102: N          |
-| 0x8006          | cur_work_state        | 1        | uint8_t     | 当前工作状态，详见[雷达状态](#1.2-雷达工作状态) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
+| 0x8006          | cur_work_state        | 1        | uint8_t     | 当前工作状态，详见[雷达状态](## 1.2 雷达工作状态) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x800D | status_code | 32 | uint8_t[32] | 每个BIT对应一个故障：<br>0= no error<br>1= error<br>详细信息见[HAP故障码列表](https://github.com/Livox-SDK/Livox-SDK2/wiki/hap-status-code) |  |
 | 0x800E          | lidar_diag_status     | 2        | uint16_t    | 雷达诊断状态码<br/>模块状态异常等级：<br/>0: normal <br/>1: warning<br/>2: error<br/>3: safety_err<br/>struct diag_status{<br/>bit[0-3]:  系统模块(主控软硬件相关)<br/>bit[4-7]: 扫描模块(光路控制及角度检测相关)<br/>bit[8-11]: 测距模快(发射/接收控制及外围电路、原始信号处理相关)<br/>bit[12-15]: 通信模块(通讯相关软硬件，时间同步)<br/>}<br/> | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x800F         | lidar_flash_status    | 1        | uint8_t     | flash状态：<br/>0: idle<br/>1:busy<br>**Note:** 请求重启或者给雷达断电前，需确保FLASH非busy状态，否则可能导致数据丢失 | 0x100: N<br/>0x101: Y<br/>0x102: Y          |

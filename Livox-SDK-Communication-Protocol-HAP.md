@@ -13,6 +13,7 @@
 | 20220629 | v1.4.1 | 1. key value list 增加 firmware type 新键值 |
 | 20220914 | v1.4.2 | 1. 增加status_code |
 | 20230113 | v1.4.3 | 1. 修改0x0300命令对应数据字段信息 |
+| 20230310 | v1.4.4 | 更正部分参数存储flash行为说明 |
 
 <div style="page-break-after: always;"></div>
 

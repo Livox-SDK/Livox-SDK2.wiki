@@ -1,7 +1,6 @@
 # Livox HAP SDK 通讯协议
 
 
-
 | 版本记录 |          |                                          |
 | ---------------- | -------- | ------------------------------------------------------------ |
 | **时间** | **版本** | **描述** |
@@ -33,7 +32,7 @@
 
 - IMU数据
 
-  详见 [点云&IMU数据协议](##23-数据类型) 
+  详见 [点云&IMU数据协议](#23-数据类型) 
 
 **控制指令协议：**
 
@@ -91,7 +90,8 @@
 
 **Note:**
 1. 56000作为livox雷达固定监听端口，主要用于上位机通过广播查询设备, 仅支持设备类型查询命令（cmd_id:0x0000），上位机通过此端口获取雷达具体设备类型。此命令响应通过广播回复，以便于上位机与雷达IP不在同一网段时，上位机仍可识别到雷达。
-###雷达推送目的端口自动选择策略
+
+### 雷达推送目的端口自动选择策略
 2. 雷达信息和控制相关的端口在没有命令配置这些端口的情况下雷达默认采用跟随策略，上位机通过单播/广播发送过来的设备类型查询和雷达信息和控制相关的命令，雷达会把上位机发送命令的源IP地址和源端口作为后续命令发送的目的IP地址和目的端口。
 
 # 2 点云&IMU数据协议
@@ -110,13 +110,13 @@
 | dot_num       | 5          | 2    | 当前UDP包data字段包含点数目：<br>    点云数据为96，IMU数据为1 |
 | udp_cnt       | 7          | 2    | 点云UDP包计数，每个UDP包依次加1，点云帧起始包清0             |
 | frame_cnt     | 9          | 1    | 点云帧计数，每帧点云(10Hz/15Hz等)依次加1<br />对于非重复扫描，此字段无效<br>**Note**: HAP该字段为0 |
-| data_type     | 10         | 1    | 数据类型，详见 [2.3](##23-数据类型)                          |
-| time_type     | 11         | 1    | 时间戳类型，详见[2.2](##22-时间戳)                           |
+| data_type     | 10         | 1    | 数据类型，详见 [2.3](#23-数据类型)                          |
+| time_type     | 11         | 1    | 时间戳类型，详见[2.2](#22-时间戳)                           |
 | pack_info     | 12         | 1    | bit0-1: 功能安全safety_info<br/>  0x0：整包可信<br/>  0x1：整包不可信;<br/>  0x2：非0点可信 <br/>bit2-3: tag_type, HAP 固定为0<br>bit4-7: rsvd |
 | resv          | 13         | 11   | 保留                                                         |
 | crc32         | 24         | 4    | timestamp+data段校验码，使用CRC-32算法(详见-[CRC算法说明](#6-附录) ) |
-| timestamp     | 28         | 8    | 点云时间戳，详见[2.2](##22-时间戳)                           |
-| data          | 36         | --   | 数据信息，详见  [2.3](##23-数据类型)                         |
+| timestamp     | 28         | 8    | 点云时间戳，详见[2.2](#22-时间戳)                           |
+| data          | 36         | --   | 数据信息，详见  [2.3](#23-数据类型)                         |
 
 **Note**: 
 
@@ -164,7 +164,7 @@ Point Cloud Data1(单点数据14bytes)：
 | y               | 4          | int32_t  | Y 轴，unit: mm            |
 | z               | 8          | int32_t  | Z 轴，unit: mm            |
 | Reflectivity    | 12         | uint8_t  | Reflectivity              |
-| Tag Information | 13         | uint8_t  | 详见 [2.4](##24-标签信息) |
+| Tag Information | 13         | uint8_t  | 详见 [2.4](#24-标签信息) |
 
 Point Cloud Data2(单点数据8bytes)：
 
@@ -174,7 +174,7 @@ Point Cloud Data2(单点数据8bytes)：
 | y               | 2          | int16_t  | Y 轴，unit: 10mm          |
 | z               | 4          | int16_t  | Z 轴，unit: 10mm          |
 | Reflectivity    | 6          | uint8_t  | Reflectivity              |
-| Tag Information | 7          | uint8_t  | 详见 [2.4](##24-标签信息) |
+| Tag Information | 7          | uint8_t  | 详见 [2.4](#24-标签信息) |
 
 **Note:**
 
@@ -199,7 +199,7 @@ Point Cloud Data2(单点数据8bytes)：
 | version     | 1          | 1    | 协议版本，当前为0                                            |
 | length      | 2          | 2    | 数据帧长度<br />表示从sof开始到整个data段结束的所有字节数，最大值: 1400 |
 | seq_num     | 4          | 4    | 每条新的REQ请求消息此字段递增1；<br />ACK回复消息此字段与REQ相同，可用于消息匹配； |
-| cmd_id      | 8          | 2    | 不同类型的消息通过此字段进行区分，详见[指令ID](##3.2-指令ID)  |
+| cmd_id      | 8          | 2    | 不同类型的消息通过此字段进行区分，详见[指令ID](#32-指令ID)  |
 | cmd_type    | 10         | 1    | 消息类型: <br/>0x00: REQ，主动发送的请求消息;<br/>0x01: ACK，对REQ请求的回复消息; |
 | sender_type | 11         | 1    | 消息发送设备类型：<br>  0：上位机发送消息<br>  1:   雷达发送消息 |
 | resv        | 12         | 6    | 保留                                                         |
@@ -261,7 +261,7 @@ Request
 | ---- | -------------- | ---------- | ----------------- | ----------------- |
 | data | key_num        | 0          | uint16_t          | 要配置的key的数量 |
 |      | rsvd           | 2          | uint16_t          |                   |
-|      | key_value_list | 4          | key_value_list[N] | [key value list格式定义](###KEY-VALUE定义)               |
+|      | key_value_list | 4          | key_value_list[N] | [key value list格式定义](#KEY-VALUE定义)               |
 
 ACK
 
@@ -292,7 +292,7 @@ ACK
 | ---- | -------------- | ---------- | -------- | ---------------------------------------------- |
 | data | ret_code       | 0          | uint8_t  | return code:<br/>(see [返回码说明](#6-附录)  ) |
 |      | key_num        | 1          | uint16_t | key的数量                                      |
-|      | key_value_list | 3          | --       |  [key value list格式定义](###KEY-VALUE定义)     |
+|      | key_value_list | 3          | --       |  [key value list格式定义](#KEY-VALUE定义)     |
 
 
 
@@ -317,7 +317,7 @@ HAP 每1s推送如下信息：
 - 0x800F
 
 
-###KEY-VALUE定义
+### KEY-VALUE定义
 
 the format of the `key_value_list` ：
 
@@ -331,16 +331,16 @@ the format of the `key_value_list` ：
 
 | KEY | 名称                  | 长度 | 类型 | 描述                                                  | 是否支持如下命令 |
 | --------------- | --------------------- | -------- | ----------- | ------------------------------------------------------------ | -------------------------------------------------- |
-| 0x0000          | pcl_data_type         | 1        | uint8_t     | 雷达点云格式，详见[数据类型](##23-数据类型)：<br/>0x01: 直角坐标(32bits)<br/>0x02: 直角坐标(16bits)<br/>**Note**: 采样中不允许设置该值，设置后立即生效，不会保存到flash里面，重启后恢复默认0x01 | 0x100: Y<br/>0x101: Y<br>0x102: N       |
+| 0x0000          | pcl_data_type         | 1        | uint8_t     | 雷达点云格式，详见[数据类型](#23-数据类型)：<br/>0x01: 直角坐标(32bits)<br/>0x02: 直角坐标(16bits)<br/>**Note**: 采样中不允许设置该值，设置后立即生效，不会保存到flash里面，重启后恢复默认0x01 | 0x100: Y<br/>0x101: Y<br>0x102: N       |
 | 0x0001          | pattern_mode          | 1        | uint8_t     | 空间扫描模式: <br/>0x00: 非重复扫描<br/>0x01: 重复扫描<br/>**Note**: 设置后保存到flash里面， 需重启雷达生效，默认0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x0003          | point_send_en         | 1        | uint8_t     | 点云发送控制：<br>0x00:进入工作模式发送点云；<br>0x01:进入工作模式不发送点云<br>**Note**：功能实时生效，不会保存到flash里面，重启后恢复默认0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x0004          | lidar_ipcfg           | 12       | uint8_t[12] | 雷达IP地址配置<br/>雷达IP地址：AA.BB.CC.DD<br/>    data[0]: AA<br/>    data[1]: BB<br/>    data[2]: CC<br/>    data[3]: DD<br/>雷达IPV4 子网掩码<br/>    data[4-7]<br/>雷达IPV4 网关<br/>    data[8-11]<br>**Note**: 设置后保存到flash里面，需重启雷达生效，雷达出厂默认为ip: 192.168.1.100<br/> IP设置要遵循IPv4以太网协议定义的有效IP地址 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0006          | pointcloud_host_ipcfg | 8        | uint8_t[8]  | 雷达点云数据推送的ip地址配置(支持组播地址配置)<br />data[0-3]点云数据目的IP地址：AA.BB.CC.DD<br/>data[4-5]推送点云目的端口<br/>data[6-7]推送点云源端口<br/>**Note**: <br>1. 不会保存设置的IP到flash中，如需指定IP地址，则每次上电时均需配置<br>2. IMU数据推送IP地址也会更新为该地址<br>3. 不支持推送点云源端口设置，支持端口查询，HAP点云源端口固定为57000<br>4. 若不设置该值，雷达将采用控制命令跟随策略得到的上位机IP地址作为目的推送IP地址, 57000作为目的推送端口，详见[雷达推送目的端口自动选择策略](###雷达推送目的端口自动选择策略)。<br>5. IP设置要遵循IPv4以太网协议定义的有效IP地址 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0006          | pointcloud_host_ipcfg | 8        | uint8_t[8]  | 雷达点云数据推送的ip地址配置(支持组播地址配置)<br />data[0-3]点云数据目的IP地址：AA.BB.CC.DD<br/>data[4-5]推送点云目的端口<br/>data[6-7]推送点云源端口<br/>**Note**: <br>1. 不会保存设置的IP到flash中，如需指定IP地址，则每次上电时均需配置<br>2. IMU数据推送IP地址也会更新为该地址<br>3. 不支持推送点云源端口设置，支持端口查询，HAP点云源端口固定为57000<br>4. 若不设置该值，雷达将采用控制命令跟随策略得到的上位机IP地址作为目的推送IP地址, 57000作为目的推送端口，详见[雷达推送目的端口自动选择策略](#雷达推送目的端口自动选择策略)。<br>5. IP设置要遵循IPv4以太网协议定义的有效IP地址 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x0007 | imu_host_ipcfg | 8 | uint8_t[8] | 和pointcloud_host_ipcfg配置要求相同， HAP IMU点云源端口固定为58000， 默认推送目的端口为58000, <br>此处设置了IMU推送目的IP地址后点云发送目的地址也会更新为该地址。 | 0x100: Y<br/>0x101: Y<br/>0x102: N |
 | 0x0012          | install_attitude      | 24       |             | 雷达在用户装置上的安装位置；<br />雷达内部不处理此信息；仅用于保存到flash中和从flash读取使用<br />格式如下：<br />{<br />    float roll_deg;<br />    float pitch_deg;<br />    float yaw_deg;<br />    int x_mm;<br />    int y_mm;<br />    int z_mm;<br />} | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x0013          | blind_spot_set        | 4        | uint32_t    | 盲区范围设置(cm)<br>**Note**: <br> 1. 范围50~200cm, 默认为50cm<br> 2. 设置保存到flash里面去， 同时实时生效. <br> 3. 不建议在开采样状态下设置该值 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | RSVD            |                       |          |             |                                                              |                                                    |
-| 0x001A          | work_tgt_mode         | 1        | uint8_t     | 雷达目标工作模式(即目标工作状态)，详见[雷达状态](##12-雷达工作状态) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x001A          | work_tgt_mode         | 1        | uint8_t     | 雷达目标工作模式(即目标工作状态)，详见[雷达状态](#12-雷达工作状态) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x001B          | glass_heat            | 1        | uint8_t     | 窗口加热开启选项：<br/>0:关闭<br/>1:开启<br>**Note**: <br>  1. 单次最长只能开启加热3分钟，3分钟后自动停止加热， 3分钟内如果收到关闭加热指令会停止加热. <br>  2. 错误状态下不会进行加热<br>  3. 加热命令不会存储到flash里面，实时生效 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x001C      | imu_data_en       | 1    | uint8_t | 0: IMU数据推送关闭<br/>1: IMU数据推动使能<br>**Note**: <br>  HAP Tx版本默认为0x01<br>  HAP T1版本该参数无效<br>  2. IMU设置命令不会存储到flash里面，实时生效 | 0x100: Y<br/>0x101: Y<br/>0x102: N      |
 | 0X001D          | fusa_en               | 1        | uint8_t     | 0: 关闭fusa诊断功能<br/>1: 开启fusa诊断功能<br>**Note**: 配置会存储到flash里面， 重启后生效, 默认为0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
@@ -350,7 +350,7 @@ the format of the `key_value_list` ：
 | 0x8003          | version_loader        | 4        | uint8_t[4]  | Loader固件版本号：aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8004          | version_hardware      | 4        | uint8_t[4]  | 硬件版本号：aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8005          | mac                   | 6        | uint8_t[6]  | 雷达MAC地址：aa:bb:cc:dd:ee:ff<br/>data[0]: aa<br/>data[1]: bb<br/>data[2]: cc<br/>data[3]: dd<br/>data[4]: ee<br/>data[5]: ff | 0x100: N<br/>0x101: Y<br/>0x102: N          |
-| 0x8006          | cur_work_state        | 1        | uint8_t     | 当前工作状态，详见[雷达状态](##12-雷达工作状态) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
+| 0x8006          | cur_work_state        | 1        | uint8_t     | 当前工作状态，详见[雷达状态](#12-雷达工作状态) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x800D | status_code | 32 | uint8_t[32] | 每个BIT对应一个故障：<br>0= no error<br>1= error<br>详细信息见[HAP故障码列表](https://github.com/Livox-SDK/Livox-SDK2/wiki/hap-status-code) |  |
 | 0x800E          | lidar_diag_status     | 2        | uint16_t    | 雷达诊断状态码<br/>模块状态异常等级：<br/>0: normal <br/>1: warning<br/>2: error<br/>3: safety_err<br/>struct diag_status{<br/>bit[0-3]:  系统模块(主控软硬件相关)<br/>bit[4-7]: 扫描模块(光路控制及角度检测相关)<br/>bit[8-11]: 测距模快(发射/接收控制及外围电路、原始信号处理相关)<br/>bit[12-15]: 通信模块(通讯相关软硬件，时间同步)<br/>}<br/> | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x800F         | lidar_flash_status    | 1        | uint8_t     | flash状态：<br/>0: idle<br/>1:busy<br>**Note:** 请求重启或者给雷达断电前，需确保FLASH非busy状态，否则可能导致数据丢失 | 0x100: N<br/>0x101: Y<br/>0x102: Y          |

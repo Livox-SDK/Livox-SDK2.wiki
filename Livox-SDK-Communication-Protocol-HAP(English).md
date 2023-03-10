@@ -358,7 +358,7 @@ Specific meanings to `key_value_list` are as follows:
 | 0x8006          | cur_work_state        | 1        | uint8_t     | Current working state of LiDAR, For details, see[1.2 LiDAR Working Status](#12-LiDAR-Working-Status) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x800D | status_code | 32 | uint8_t[32] | Each of the bit corresponds an abnormal：<br>0= no error<br>1= error<br>For detail information, please see [HAP LiDAR status code](https://github.com/Livox-SDK/Livox-SDK2/wiki/hap-status-code) |  |
 | 0x800E          | lidar_diag_status     | 2        | uint16_t    | LiDAR diag status code:<br/>  bit[0-3]:  **system module**<br/>  bit[4-7]: **Scan module**<br/>  bit8-11: **Ranging module**<br/>  bit12-15: **Communication module**<br/>The  status of **xx module** is defined as below: <br/>0: normal <br/>1: warning<br/>2: error<br/>3: safety_err<br/>4-7: resv | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
-| 0x800F         | ### lidar_flash_status    | 1        | uint8_t     | Flash status: <br/>0: idle<br/>1: busy<br>**Note:** Before requesting reboot or power off the LiDAR, please make sure that the FLASH is not in the busy state, otherwise it may cause data loss. | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
+| 0x800F         | lidar_flash_status    | 1        | uint8_t     | Flash status: <br/>0: idle<br/>1: busy<br>**Note:** Before requesting reboot or power off the LiDAR, please make sure that the FLASH is not in the busy state, otherwise it may cause data loss. | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x8010 | fw_tpye | 1 | uint8_t | Firmware type: <br>0= loader<br>1= app1<br>2= app2 | 0x100: N<br/>0x101: Y<br/>0x102: N |
 
 
@@ -495,7 +495,7 @@ ACK
 4. The host computer configures the `work_tgt_mode` to 0x01 (SAMPLING state) through the 0x0100 command to enable the LiDAR sampling;
 5. The host computer obtains point cloud data & IMU data;
 6. The host computer configures the `work_tgt_mode` to 0x02 (IDLE state) through the 0x0100 command to stop the LiDAR sampling;
-7. Before reboot or powering off the LiDAR, you need to query the LiDAR [`lidar_flash_status`](#lidar_flash_status). If the LiDAR 'lidar_flash_status' is in busy state, you need to wait until the `lidar_flash_status` is in idle state to avoid the flash corrupted.
+7. Before reboot or powering off the LiDAR, you need to query the LiDAR [`lidar_flash_status`](#key-value-list). If the LiDAR 'lidar_flash_status' is in busy state, you need to wait until the `lidar_flash_status` is in idle state to avoid the flash corrupted.
 
 
 

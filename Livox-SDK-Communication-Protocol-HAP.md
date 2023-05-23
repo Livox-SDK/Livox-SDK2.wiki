@@ -13,6 +13,7 @@
 | 20220914 | v1.4.2 | 1. 增加status_code |
 | 20230113 | v1.4.3 | 1. 修改0x0300命令对应数据字段信息 |
 | 20230310 | v1.4.4 | 更正部分参数存储flash行为说明 |
+| 20230331 | v1.4.5 | 1.修改雷达推送消息0x102支持的key值<br />2.添加窗口加热key值<br />3.添加log配置key |
 
 <div style="page-break-after: always;"></div>
 
@@ -65,7 +66,7 @@
 | ------------ | --------- | ------------------------------------------------------------ |
 | 采样状态     | 0x01      | 雷达在此状态下发送点云&IMU数据                               |
 | 待机状态     | 0x02      | 雷达处于空闲状态，等待用户操作                               |
-| 休眠状态<br> | 0x03<br/> | HAP(TX)版本不支持该状态，仅HAP(T1)版本支持；<br>用户请求雷达进入休眠状态后，雷达检测网线是否断开，若断开，雷达切断<br>主控电源，进入休眠状态 (仅保持雷达以太网PHY处于工作状态，以检测以太网唤醒信号) |
+| 休眠状态<br> | 0x03<br/> | HAP(TX)版本不支持该状态，仅HAP(T1)版本支持；<br>用户请求雷达进入休眠状态后，雷达检测网络对端是否进入休眠模式(即没有消息发送到雷达端), 若检测到对端进入休眠模式, 雷达切断内部主控电源， 进入休眠状态.<br>主控电源，进入休眠状态 (仅保持雷达以太网PHY处于工作状态，以检测以太网唤醒信号) |
 | 错误状态     | 0x04      | 雷达识别到错误，自动切换至本状态                             |
 | 自检状态     | 0x05      | 上电时雷达自动进入该模式进行上电自检，若有异常则自动切换<br>到 **错误状态**, 反之切换到 **待机状态** |
 | 电机启动     | 0x06      | 雷达处于 **待机状态** 时，若用户请求 **采样状态**，则雷达先进入<br>本状态启动电机电机转速稳定后，雷达自动切换到 **采样状态** |
@@ -86,9 +87,9 @@
 | 雷达信息<br>控制相关<br> | lidar<--->host | 56000 | any | unicast | UDP |
 | 点云数据 | lidar --->host | 57000    | 57000(可配置)      | unicast(default) | UDP |
 | IMU数据 | lidar --->host | 58000 | 58000(可配置) | unicast(default) | UDP |
-| Log | lidar<---> host | 59000    | 59000(可配置)      | unicast | UDP   |
+| Log | lidar<---> host | 59000    | 59000      | unicast | UDP   |
 
-**Note:**
+**注:**
 1. 56000作为livox雷达固定监听端口，主要用于上位机通过广播查询设备, 仅支持设备类型查询命令（cmd_id:0x0000），上位机通过此端口获取雷达具体设备类型。此命令响应通过广播回复，以便于上位机与雷达IP不在同一网段时，上位机仍可识别到雷达。
 
 ### 雷达推送目的端口自动选择策略
@@ -106,10 +107,10 @@
 | ------------- | ---------- | ---- | ------------------------------------------------------------ |
 | version       | 0          | 1    | 包协议版本：当前为0                                          |
 | length        | 1          | 2    | 从version开始的整个UDP数据段长度                             |
-| time_interval | 3          | 2    | 帧内点云采样时间(单位0.1us)<br>这帧点云数据中最后一个点减去第一个点时间<br>**Note**: imu数据该位保留为0 |
+| time_interval | 3          | 2    | 帧内点云采样时间(单位0.1us)<br>这帧点云数据中最后一个点减去第一个点时间<br>**注**: imu数据该位保留为0 |
 | dot_num       | 5          | 2    | 当前UDP包data字段包含点数目：<br>    点云数据为96，IMU数据为1 |
 | udp_cnt       | 7          | 2    | 点云UDP包计数，每个UDP包依次加1，点云帧起始包清0             |
-| frame_cnt     | 9          | 1    | 点云帧计数，每帧点云(10Hz/15Hz等)依次加1<br />对于非重复扫描，此字段无效<br>**Note**: HAP该字段为0 |
+| frame_cnt     | 9          | 1    | **注**: HAP该字段为0 |
 | data_type     | 10         | 1    | 数据类型，详见 [2.3](#23-数据类型)                          |
 | time_type     | 11         | 1    | 时间戳类型，详见[2.2](#22-时间戳)                           |
 | pack_info     | 12         | 1    | bit0-1: 功能安全safety_info<br/>  0x0：整包可信<br/>  0x1：整包不可信;<br/>  0x2：非0点可信 <br/>bit2-3: tag_type, HAP 固定为0<br>bit4-7: rsvd |
@@ -118,7 +119,7 @@
 | timestamp     | 28         | 8    | 点云时间戳，详见[2.2](#22-时间戳)                           |
 | data          | 36         | --   | 数据信息，详见  [2.3](#23-数据类型)                         |
 
-**Note**: 
+**注**: 
 
   HAP T1版本不支持IMU功能，HAP Tx版本支持IMU功能。
 
@@ -176,7 +177,7 @@ Point Cloud Data2(单点数据8bytes)：
 | Reflectivity    | 6          | uint8_t  | Reflectivity              |
 | Tag Information | 7          | uint8_t  | 详见 [2.4](#24-标签信息) |
 
-**Note:**
+**注:**
 
 1. 每个点云包里面包含有"dot_num"数量的单点采样点云数据.
 2. HAP雷达开机默认的 **Point Cloud Data** 类型是 Point Cloud Data1.
@@ -220,6 +221,7 @@ Point Cloud Data2(单点数据8bytes)：
 | 控制相关     | 0x0200 | 请求设备重启     |
 |              |        |                  |
 | log相关      | 0x0300 | log文件推送      |
+|              | 0x0301 | 实时log开关      |
 |              |        |                  |
 | 通用升级     | 0x0400 | 请求开始升级     |
 |              | 0x0401 | 固件数据传输     |
@@ -310,9 +312,9 @@ ACK
 
 HAP 每1s推送如下信息：
 
-- 0x800E
-
 - 0x8006
+
+- 0x800D
 
 - 0x800F
 
@@ -331,21 +333,22 @@ the format of the `key_value_list` ：
 
 | KEY | 名称                  | 长度 | 类型 | 描述                                                  | 是否支持如下命令 |
 | --------------- | --------------------- | -------- | ----------- | ------------------------------------------------------------ | -------------------------------------------------- |
-| 0x0000          | pcl_data_type         | 1        | uint8_t     | 雷达点云格式，详见[数据类型](#23-数据类型)：<br/>0x01: 直角坐标(32bits)<br/>0x02: 直角坐标(16bits)<br/>**Note**: 采样中不允许设置该值，设置后立即生效，不会保存到flash里面，重启后恢复默认0x01 | 0x100: Y<br/>0x101: Y<br>0x102: N       |
-| 0x0001          | pattern_mode          | 1        | uint8_t     | 空间扫描模式: <br/>0x00: 非重复扫描<br/>0x01: 重复扫描<br/>**Note**: 设置后保存到flash里面， 需重启雷达生效，默认0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0003          | point_send_en         | 1        | uint8_t     | 点云发送控制：<br>0x00:进入工作模式发送点云；<br>0x01:进入工作模式不发送点云<br>**Note**：功能实时生效，不会保存到flash里面，重启后恢复默认0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0004          | lidar_ipcfg           | 12       | uint8_t[12] | 雷达IP地址配置<br/>雷达IP地址：AA.BB.CC.DD<br/>    data[0]: AA<br/>    data[1]: BB<br/>    data[2]: CC<br/>    data[3]: DD<br/>雷达IPV4 子网掩码<br/>    data[4-7]<br/>雷达IPV4 网关<br/>    data[8-11]<br>**Note**: 设置后保存到flash里面，需重启雷达生效，雷达出厂默认为ip: 192.168.1.100<br/> IP设置要遵循IPv4以太网协议定义的有效IP地址 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0006          | pointcloud_host_ipcfg | 8        | uint8_t[8]  | 雷达点云数据推送的ip地址配置(支持组播地址配置)<br />data[0-3]点云数据目的IP地址：AA.BB.CC.DD<br/>data[4-5]推送点云目的端口<br/>data[6-7]推送点云源端口<br/>**Note**: <br>1. 不会保存设置的IP到flash中，如需指定IP地址，则每次上电时均需配置<br>2. IMU数据推送IP地址也会更新为该地址<br>3. 不支持推送点云源端口设置，支持端口查询，HAP点云源端口固定为57000<br>4. 若不设置该值，雷达将采用控制命令跟随策略得到的上位机IP地址作为目的推送IP地址, 57000作为目的推送端口，详见[雷达推送目的端口自动选择策略](#雷达推送目的端口自动选择策略)。<br>5. IP设置要遵循IPv4以太网协议定义的有效IP地址 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0007 | imu_host_ipcfg | 8 | uint8_t[8] | 和pointcloud_host_ipcfg配置要求相同， HAP IMU点云源端口固定为58000， 默认推送目的端口为58000, <br>此处设置了IMU推送目的IP地址后点云发送目的地址也会更新为该地址。 | 0x100: Y<br/>0x101: Y<br/>0x102: N |
+| 0x0000          | pcl_data_type         | 1        | uint8_t     | 雷达点云格式，详见[数据类型](#23-数据类型)：<br/>0x01: 直角坐标(32bits)<br/>0x02: 直角坐标(16bits)<br/>**注**: 采样中不允许设置该值，设置后立即生效，不会保存到flash里面，重启后恢复默认0x01 | 0x100: Y<br/>0x101: Y<br>0x102: N       |
+| 0x0001          | pattern_mode          | 1        | uint8_t     | 空间扫描模式: <br/>0x00: 非重复扫描<br/>0x01: 重复扫描<br/>**注**: 设置后保存到flash里面， 需重启雷达生效，默认0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0003          | point_send_en         | 1        | uint8_t     | 点云发送控制：<br>0x00:进入工作模式发送点云；<br>0x01:进入工作模式不发送点云<br>**注**：功能实时生效，不会保存到flash里面，重启后恢复默认0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0004          | lidar_ipcfg           | 12       | uint8_t[12] | 雷达IP地址配置<br/>雷达IP地址：AA.BB.CC.DD<br/>    data[0]: AA<br/>    data[1]: BB<br/>    data[2]: CC<br/>    data[3]: DD<br/>雷达IPV4 子网掩码<br/>    data[4-7]<br/>雷达IPV4 网关<br/>    data[8-11]<br>**注**: 设置后保存到flash里面，需重启雷达生效，雷达出厂默认为ip: 192.168.1.100<br/> IP设置要遵循IPv4以太网协议定义的有效IP地址 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0006          | ponitcloud_host_ipcfg | 8        | uint8_t[8]  | 雷达点云数据推送的ip地址配置<br />data[0-3]点云数据目的IP地址：AA.BB.CC.DD<br/>data[4-5]推送消息目的端口<br/>data[6-7]推送消息源端口<br/>**注**: <br>1. 不会保存设置的IP到flash中，如需指定IP地址，则每次上电时均需配置<br>2. IMU数据推送IP地址也会更新为该地址<br>3. 支持目的端口设置， 支持源端口和目的端口查询， 不支持源端口设置(HAP默认源端口57000)<br>4. 如果不设置目的IP地址， 那么雷达默认会将控制命令交互的上位机IP地址作为点云推送的目的IP地址。<br>5. IP不能设置为0.0.0.0或者255.255.255.255 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0007 | imu_host_ipcfg | 8 | uint8_t[8] | 雷达点云数据推送的ip地址配置<br />data[0-3]点云数据目的IP地址：AA.BB.CC.DD<br/>data[4-5]推送消息目的端口<br/>data[6-7]推送消息源端口<br/>**注**: <br>1. 不会保存设置的IP到flash中，如需指定IP地址，则每次上电时均需配置<br>2. 点云数据推送IP地址也会更新为该地址<br>3. 支持目的端口设置， 支持源端口和目的端口查询， 不支持源端口设置,端口固定为58000<br>4. 如果不设置目的IP地址， 那么雷达默认会将控制命令交互的上位机IP地址作为点云推送的目的IP地址<br>5. IP不能设置为0.0.0.0或者255.255.255.255 | 0x100: Y<br/>0x101: Y<br/>0x102: N |
 | 0x0012          | install_attitude      | 24       |             | 雷达在用户装置上的安装位置；<br />雷达内部不处理此信息；仅用于保存到flash中和从flash读取使用<br />格式如下：<br />{<br />    float roll_deg;<br />    float pitch_deg;<br />    float yaw_deg;<br />    int x_mm;<br />    int y_mm;<br />    int z_mm;<br />} | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x0013          | blind_spot_set        | 4        | uint32_t    | 盲区范围设置(cm)<br>**Note**: <br> 1. 范围50~200cm, 默认为50cm<br> 2. 设置保存到flash里面去， 同时实时生效. <br> 3. 不建议在开采样状态下设置该值 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x0013          | blind_spot_set        | 4        | uint32_t    | 盲区范围设置(cm)<br>**注**: <br> 1. 范围50~200cm, 默认为50cm<br> 2. 设置保存到flash里面去， 同时实时生效. <br> 3. 不建议在开采样状态下设置该值 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | RSVD            |                       |          |             |                                                              |                                                    |
 | 0x001A          | work_tgt_mode         | 1        | uint8_t     | 雷达目标工作模式(即目标工作状态)，详见[雷达状态](#12-雷达工作状态) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x001B          | glass_heat            | 1        | uint8_t     | 窗口加热开启选项：<br/>0:关闭<br/>1:开启<br>**Note**: <br>  1. 单次最长只能开启加热3分钟，3分钟后自动停止加热， 3分钟内如果收到关闭加热指令会停止加热. <br>  2. 错误状态下不会进行加热<br>  3. 加热命令不会存储到flash里面，实时生效 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x001C      | imu_data_en       | 1    | uint8_t | 0: IMU数据推送关闭<br/>1: IMU数据推动使能<br>**Note**: <br>  HAP Tx版本默认为0x01<br>  HAP T1版本该参数无效<br>  2. IMU设置命令不会存储到flash里面，实时生效 | 0x100: Y<br/>0x101: Y<br/>0x102: N      |
-| 0X001D          | fusa_en               | 1        | uint8_t     | 0: 关闭fusa诊断功能<br/>1: 开启fusa诊断功能<br>**Note**: 配置会存储到flash里面， 重启后生效, 默认为0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x001B          | glass_heat_support    | 1        | uint8_t     | 窗口加热开启选项：<br/>0:禁止窗口加热功能<br/>1:允许窗口加热功能<br/>注:开关会存储到Flash中<br>**注**: <br>  1. 单次最长只能开启加热3分钟，否则自动退出窗口加热模式<br> | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0x001C      | imu_data_en       | 1    | uint8_t | 0: IMU数据推送关闭<br/>1: IMU数据推动使能<br>**注**: <br>  HAP Tx版本默认为0x01<br>  HAP T1版本该参数无效<br>  2. IMU设置命令不会存储到flash里面，实时生效 | 0x100: Y<br/>0x101: Y<br/>0x102: N      |
+| 0X001D          | fusa_en               | 1        | uint8_t     | 0: 关闭fusa诊断功能<br/>1: 开启fusa诊断功能<br>**注**: 配置会存储到flash里面， 重启后生效, 默认为0x00 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0X001E          | force__heat_en        | 1        | uint8_t     | 0: 关闭强制加热<br/>1: 开启强制加热<br>注:1.需先开启窗口加热功能<br>2.当前上电有效<br>3.单次最长只能开启加热3分钟，超时自动退出窗口加热模式<br>4.错误状态下不会进行加热 | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x8000          | sn                    | 16       | uint8_t[16] | 字符串类型(不足16位使用 '\0' 补齐)<br/>雷达SN(不足16位使用 '\0' 补齐) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
-| 0x8001          | product_info          | 64       | char[64]    | 字符串类型(不足32位使用 '\0' 补齐)<br/>雷达类型+雷达生产日期<br/>示例: "Mid-360 2021/12/01" | 0x100: N<br/>0x101: Y<br/>0x102: N         |
+| 0x8001          | product_info          | 64       | char[64]    | 字符串类型(不足64位使用 '\0' 补齐)<br/>雷达类型+雷达生产日期<br/>示例: "HAP 2021/12/01" | 0x100: N<br/>0x101: Y<br/>0x102: N         |
 | 0x8002          | version_app           | 4        | uint8_t[4]  | App固件版本号：aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8003          | version_loader        | 4        | uint8_t[4]  | Loader固件版本号：aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8004          | version_hardware      | 4        | uint8_t[4]  | 硬件版本号：aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
@@ -353,8 +356,9 @@ the format of the `key_value_list` ：
 | 0x8006          | cur_work_state        | 1        | uint8_t     | 当前工作状态，详见[雷达状态](#12-雷达工作状态) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x800D | status_code | 32 | uint8_t[32] | 每个BIT对应一个故障：<br>0= no error<br>1= error<br>详细信息见[HAP故障码列表](https://github.com/Livox-SDK/Livox-SDK2/wiki/hap-status-code) |  |
 | 0x800E          | lidar_diag_status     | 2        | uint16_t    | 雷达诊断状态码<br/>模块状态异常等级：<br/>0: normal <br/>1: warning<br/>2: error<br/>3: safety_err<br/>struct diag_status{<br/>bit[0-3]:  系统模块(主控软硬件相关)<br/>bit[4-7]: 扫描模块(光路控制及角度检测相关)<br/>bit[8-11]: 测距模快(发射/接收控制及外围电路、原始信号处理相关)<br/>bit[12-15]: 通信模块(通讯相关软硬件，时间同步)<br/>}<br/> | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
-| 0x800F         | lidar_flash_status    | 1        | uint8_t     | flash状态：<br/>0: idle<br/>1:busy<br>**Note:** 请求重启或者给雷达断电前，需确保FLASH非busy状态，否则可能导致数据丢失 | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
+| 0x800F         | lidar_flash_status    | 1        | uint8_t     | flash状态：<br/>0: idle<br/>1:busy<br>**注:** 请求重启或者给雷达断电前，需确保FLASH非busy状态，否则可能导致数据丢失 | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x8010 | fw_tpye | 1 | uint8_t | 固件类型：<br>0= loader<br>1= app1<br>2= app2 | 0x100: N<br/>0x101: Y<br/>0x102: N |
+| 0x8012 | cur_glass_heat_state | 1 | uint8_t | 雷达当前窗口加热状态<br/>0:未加热<br/>1：正在加热| 0x100: N<br/>0x101: Y<br/>0x102: N |
 
 
 
@@ -406,6 +410,18 @@ ACK：HOST
 |      | trans_index | 3          | uint32_t |                                                |
 
 
+### 0x0301 log配置
+| CMD  | 名称            | 偏移(byte) | 数据类型 | 描述                                                         |
+| ---- | --------------- | ---------- | -------- | ------------------------------------------------------------ |
+| data | log_type   | 0          | uint8_t  | Log type: 0 : 实时log |
+|      | enable    | 1          | uint8_t  | 0:关闭log<br/>  1:打开log |
+
+ACK
+
+| ACK  | 名称     | 偏移(byte) | 数据类型 | 描述                                           |
+| ---- | -------- | ---------- | -------- | ---------------------------------------------- |
+| data | ret_code | 0          | uint8_t  | return code:<br/>(详见 [返回码说明](#6-附录) ) |
+
 
 
 
@@ -417,7 +433,7 @@ Request
 
 | CMD  | 名称            | 偏移(byte) | 数据类型 | 描述                                                         |
 | ---- | --------------- | ---------- | -------- | ------------------------------------------------------------ |
-| data | firmware_type   | 0          | uint8_t  | 固件类型：<br>0：大包固件<br>1：雷达固件<br>2：其他固件<br>**Note**: HAP该字段保留 |
+| data | firmware_type   | 0          | uint8_t  | 固件类型：<br>0：大包固件<br>1：雷达固件<br>2：其他固件<br>**注**: HAP该字段保留 |
 |      | encrypt_type    | 1          | uint8_t  | 固件加密类型：<br>0：None encrypt<br>1：AES128<br>2：AES256<br>3：DES<br>4：3DES |
 |      | firmware_length | 2          | uint32_t | 固件总长度                                                   |
 |      | dev_type        | 6          | uint8_t  | 设备类型：<br>10：HAP                                        |

@@ -14,6 +14,7 @@
 | 20230113 | v1.4.3 | 1. Update 0x0300 command data info |
 | 20230310 | v1.4.4 | update the parameters saving setting to flash clearly |
 | 20230331 | v1.4.5 | 1.Modify the key value supported by the radar push message 0x0102<br />2.Add glass heating key value<br />3.Add log conifg key value  |
+| 20230803 | v1.4.6 | 1.Modify the key 0x800D value introduction: Lidar Error Status Code Description. For Firmware version V15.05.01.15 and V15.05.01.08, the Lidar Error Status Code Description changed and show in different link page |
 
 
 <div style="page-break-after: always;"></div>
@@ -358,7 +359,7 @@ Specific meanings to `key_value_list` are as follows:
 | 0x8004          | version_hardware      | 4        | uint8_t[4]  | Hardware version number: aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8005          | mac                   | 6        | uint8_t[6]  | LiDAR MAC address: aa:bb:cc:dd:ee:ff<br/>data[0]: aa<br/>data[1]: bb<br/>data[2]: cc<br/>data[3]: dd<br/>data[4]: ee<br/>data[5]: ff | 0x100: N<br/>0x101: Y<br/>0x102: N          |
 | 0x8006          | cur_work_state        | 1        | uint8_t     | Current working state of LiDAR, For details, see[1.2 LiDAR Working Status](#12-LiDAR-Working-Status) | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
-| 0x800D | status_code | 32 | uint8_t[32] | Each of the bit corresponds an abnormal：<br>0= no error<br>1= error<br>For detail information, please see [HAP LiDAR status code](https://github.com/Livox-SDK/Livox-SDK2/wiki/hap-status-code) |  |
+| 0x800D | status_code | 32 | uint8_t[32] | Each of the bit corresponds an abnormal：<br>0= no error<br>1= error<br>For detail information, please see <br/>  [Firmware V15.05.01.15 HAP LiDAR status code description](https://github.com/Livox-SDK/Livox-SDK2/wiki/hap-status-code) <br/> [Firmware V15.05.01.08 HAP LiDAR status code description](https://github.com/Livox-SDK/Livox-SDK2/wiki/hap-status-code/d615362395f856e36058ccab88b5bca9de221b54) |  |
 | 0x800E          | lidar_diag_status     | 2        | uint16_t    | LiDAR diag status code:<br/>  bit[0-3]:  **system module**<br/>  bit[4-7]: **Scan module**<br/>  bit8-11: **Ranging module**<br/>  bit12-15: **Communication module**<br/>The  status of **xx module** is defined as below: <br/>0: normal <br/>1: warning<br/>2: error<br/>3: safety_err<br/>4-7: resv | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x800F         | lidar_flash_status    | 1        | uint8_t     | Flash status: <br/>0: idle<br/>1: busy<br>**Note:** Before requesting reboot or power off the LiDAR, please make sure that the FLASH is not in the busy state, otherwise it may cause data loss. | 0x100: N<br/>0x101: Y<br/>0x102: Y          |
 | 0x8010 | fw_tpye | 1 | uint8_t | Firmware type: <br>0= loader<br>1= app1<br>2= app2 | 0x100: N<br/>0x101: Y<br/>0x102: N |

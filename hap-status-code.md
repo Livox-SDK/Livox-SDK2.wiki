@@ -1,50 +1,54 @@
-The length of the HAP status_code is 32 bytes , for byte0-byte4 are defined as below:
+The length of the HAP status_code is 32 bytes , for byte 0~7, each bit label the fault as following:(each byte and bit index from 0)
 
-| BYTE  | BIT  | FAULT NAME                                      | FAULT SUGGESTION                                             |
-| :---: | :--: | :---------------------------------------------- | :----------------------------------------------------------- |
-| byte0 | bit0 | window dirty                                    | check whether the window is dirty                            |
-| byte0 | bit1 | window block                                    | check whether the window is blocked                          |
-| byte0 | bit2 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte0 | bit3 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte0 | bit4 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte0 | bit5 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte0 | bit6 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte0 | bit7 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte1 | bit0 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte1 | bit1 | The temperature of the lidar is out of range    | check whether the ambient temperature is normal(-40~85 degree) |
-| byte1 | bit2 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte1 | bit3 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte1 | bit4 | The window heater is abnormal                   | the custom can use the point cloud data function, but should report this issue to LIVOX with the log file |
-| byte1 | bit5 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte1 | bit6 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte1 | bit7 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte2 | bit0 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte2 | bit1 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte2 | bit2 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte2 | bit3 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte2 | bit4 | the network connection is abnormal              | the custom should check: <br>1. the ethernet line is loosening<br>2.  there is no interference |
-| byte2 | bit5 | the network connection is abnormal              | the custom should check: <br/>1. the ethernet line is loosening<br/>2.  there is no interference |
-| byte2 | bit6 | the network connection is abnormal              | the custom should check: <br/>1. the ethernet line is loosening<br/>2.  there is no interference |
-| byte2 | bit7 | the network connection is abnormal              | the custom should check: <br/>1. the ethernet line is loosening<br/>2.  there is no interference |
-| byte3 | bit0 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte3 | bit1 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte3 | bit2 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte3 | bit3 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte3 | bit4 | The temperature of the lidar is out of range    | check whether the ambient temperature is normal(-40~85 degree) |
-| byte3 | bit5 | The supply voltage of the lidar is out of range | check whether the supply voltage is normal(9.0~32v)          |
-| byte3 | bit6 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte3 | bit7 | The lidar received command CRC is abnormal      | the custom should check whether the CRC of the command from host is correctly |
-| byte4 | bit0 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte4 | bit1 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte4 | bit2 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte4 | bit3 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte4 | bit4 | time synchronize warning                        | the custom should check whether the time synchronization master is configured correctly |
-| byte4 | bit5 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte4 | bit6 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte4 | bit7 | system module warning                           | report this issue to LIVOX with the log file                 |
-| byte5 | bit0 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte5 | bit1 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte5 | bit2 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte5 | bit3 | system module error                             | report this issue to LIVOX with the log file                 |
-| byte5 | bit4 | system module error                             | report this issue to LIVOX with the log file                 |
+| BYTE IDX  |   BIT IDX      | FAULT NAME                           | FAULT SUGGESTION                                             |
+| :---: |    :--:      | :---------------------------------------------- | :----------------------------------------------------------- |
+| byte0 | bit0-1    | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte0 | bit2-3    | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte0 | bit4-5    | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte0 | bit6-7 | system module error                             | report this issue to LIVOX with the log file                 |
+| byte1 | bit0-1 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte1 | bit2-3 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte1 | bit4-5 | system module error                             | report this issue to LIVOX with the log file                 |
+| byte1 | bit6-7 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte2 | bit0-1 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte2 | bit2-3 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte2 | bit4-5 | system module error                             | report this issue to LIVOX with the log file                 |
+| byte2 | bit6-7 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte3 | bit0-1 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte3 | bit2-3 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte3 | bit4-5 | system module warning and lidar inside sensor measured temperature is out of range                          | check the lidar environment temperature is in the range of -40℃ to 85℃ and  report this issue to LIVOX with the log file                 |
+| byte3 | bit6-7 | system module error                             | report this issue to LIVOX with the log file                 |
+| byte4 | bit0-1 | system module warning and the window heater has fault and can't heat the window. Point cloud data could be used normally| report this issue to LIVOX with the log file                 |
+| byte4 | bit2-3 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte4 | bit4-5 | system module error                             | report this issue to LIVOX with the log file                 |
+| byte4 | bit6-7 | system module warning and the network connection is link down             | check the ethernet cable connection normally and report this issue to LIVOX with the log file                 |
+| byte5 | bit0-1 | system module warning and the network connection quality is poor          | check no electromagnetic interference existed and report this issue to LIVOX with the log file                 |
+| byte5 | bit2-3 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte5 | bit4-5 | system module error and  and lidar inside sensor measured temperature is out of range                          | check the lidar environment temperature is in the range of -40℃ to 85℃ and  report this issue to LIVOX with the log file                 |
+| byte5 | bit6-7 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte6 | bit0-1 | system module error and the supply voltage of the lidar is out of range                           | check whether the supply voltage is normal(9.0~32v) and report this issue to LIVOX with the log file                 |
+| byte6 | bit2-3 | system module error                             | report this issue to LIVOX with the log file                 |
+| byte6 | bit4-5 | system module warning and window dirty                                    | check whether the lidar window is dirty  and try to clean the window                          |
+| byte6 | bit6-7 | system module warning and window block                                    | check whether the lidar window is blocked and try to remove the obstacle.                          |
+| byte7 | bit0-1 | system module warning                           | report this issue to LIVOX with the log file                 |
+| byte7 | bit2-3 | system module warning and lidar received ethernet message with CRC abnormal                          | check whether the CRC of the command ethernet message from host is correctly and report this issue to LIVOX with the log file                 |
+| byte7 | bit4-5 | system module warning and  time synchronize warning                            | check whether the time synchronization master is configured correctly and report this issue to LIVOX with the log file                 |
+| byte7 | bit6-7 | system module warning                           | report this issue to LIVOX with the log file                 |
 
+Note:  
+
+(1) System module warning and error label different behavior:  
+
+    System module warning level means the fault will not stop lidar and point cloud data will continue transmit.  
+
+    System module error level means the fault will stop lidar and point cloud data will stop transmit.  
+
+(2) Each fault with 2 bit with the following meaning:  
+
+    00: fault vanish in current cycle and no fault confirmed  
+
+    01: fault occur in current cycle and fault not confirmed  
+
+    11: fault occur in current cycle and fault confirmed  
+
+    10: fault vanish in current cycle and no fault not confirmed  

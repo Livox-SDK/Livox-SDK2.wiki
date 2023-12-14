@@ -15,6 +15,7 @@
 | 20230310 | v1.4.4 | update the parameters saving setting to flash clearly |
 | 20230331 | v1.4.5 | 1.Modify the key value supported by the radar push message 0x0102<br />2.Add glass heating key value<br />3.Add log conifg key value  |
 | 20230803 | v1.4.6 | 1.Modify the key 0x800D value introduction: Lidar Error Status Code Description. For Firmware version V15.05.01.15 and V15.05.01.08, the Lidar Error Status Code Description changed and show in different link page. <br/> 2. Add the relation description of glass_heat_support and Lidar Dirty/Blocked Fault Detection Function. Lidar Dirty/Blocked Fault Detection Function need to switch on the configuration of key 0x001B(glass_heat_support)  |
+| 20231214 | v1.4.7 | 1. Update Chapter 3.1 Frame Format of "seq_num" attribute's description.  |
 
 
 <div style="page-break-after: always;"></div>
@@ -204,7 +205,7 @@ Point Cloud Data2(each point data with 8bytes):
 | sof         | 0          | 1    | Starting byte, fixed to be 0xAA.                                        |
 | version     | 1          | 1    | Protocol version, 0 for current version.                                         |
 | length      | 2          | 2    | Length of frame; <br />The number of bytes from beginning of `sof` to end of entire `data` segment. Max value: 1400. |
-| seq_num     | 4          | 4    | This field is incremented by 1 in LiDAR side for each new REQ request message; <br />This field of ACK message is the same as REQ and can be used for message matching. |
+| seq_num     | 4          | 4    | This field is incremented by 1 in LiDAR side for each new REQ request message;<br />This field range is 0~65535; <br />This field of ACK message is the same as REQ and can be used for message matching. |
 | cmd_id      | 8          | 2    | Different types of messages are distinguished by this field, For details, see [3.2 CMD ID](#32-CMD-ID)  |
 | cmd_type    | 10         | 1    | Command Type: <br/>0x00: REQ, actively send data request;<br/>0x01: ACK, response to REQ data. |
 | sender_type | 11         | 1    | The sender's device type: <br/>0x00: Host computer, <br/>0x01: LiDAR. |

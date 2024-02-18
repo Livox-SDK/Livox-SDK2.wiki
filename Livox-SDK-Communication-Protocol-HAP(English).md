@@ -16,6 +16,7 @@
 | 20230331 | v1.4.5 | 1.Modify the key value supported by the radar push message 0x0102<br />2.Add glass heating key value<br />3.Add log conifg key value  |
 | 20230803 | v1.4.6 | 1.Modify the key 0x800D value introduction: Lidar Error Status Code Description. For Firmware version V15.05.01.15 and V15.05.01.08, the Lidar Error Status Code Description changed and show in different link page. <br/> 2. Add the relation description of glass_heat_support and Lidar Dirty/Blocked Fault Detection Function. Lidar Dirty/Blocked Fault Detection Function need to switch on the configuration of key 0x001B(glass_heat_support)  |
 | 20231214 | v1.4.7 | 1. Update Chapter 3.1 Frame Format of "seq_num" attribute's description.  |
+| 20240218 | v1.4.8 | 1. Add the new key-value-list item: 0x0020. This setting used to control lidar to automatically display point cloud after power-on/reboot.|
 
 
 <div style="page-break-after: always;"></div>
@@ -316,12 +317,57 @@ LiDAR push Actively
 
 The HAP pushes the following information every second:
 
+- 0x0000
+
+- 0x0001
+
+- 0x0003
+
+- 0x0004
+
+- 0x0006
+
+- 0x0007
+
+- 0x0012
+
+- 0x0013
+
+- 0x001A
+
+- 0x001B
+
+- 0x001C
+
+- 0x001D
+
+- 0x001E
+
+- 0x0020
+
+- 0x8000
+
+- 0x8001
+
+- 0x8002
+
+- 0x8003
+
+- 0x8004
+
+- 0x8005
+
 - 0x8006
 
 - 0x800D
 
+- 0x800E
+
 - 0x800F
 
+- 0x8010
+
+- 0x8012
 
 
 ### Definition of KEY-VALUE
@@ -353,6 +399,7 @@ Specific meanings to `key_value_list` are as follows:
 | 0x001C      | imu_data_en       | 1    | uint8_t | 0x00: Disable IMU data push<br/>0x01: Enable IMU data push<br>**Note**: <br>  For HAP Tx type, the  default value is 0x01.<br>  For HAP T1 type, the parameter is invalid .<br/> This paramete will not be saved to LiDAR flash, immediately active after setting.| 0x100: Y<br/>0x101: Y<br/>0x102: N      |
 | 0X001D          | fusa_en               | 1        | uint8_t     | 0x00: Disable `fusa` diagnostic function<br/>0x01: Enable `fusa` diagnostic function<br>**Note**: This parameter will be saved to LiDAR flash, active after LiDAR reboot. The default  value is 0x00. | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0X001E          | force_heat_en        | 1        | uint8_t     | 0: Turn off forced heating<br/>1: Turn on forced heating<br>Note:1.The window heating function needs to be turned on first<br>2.Currently powered on and valid<br>3.The maximum duration of a single heating can only be 3 minutes, otherwise the window heating mode will automatically exit<br>4.Heating will not occur in an error state | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
+| 0X0020          | workmode_after_boot        | 1        | uint8_t     | This setting used to control lidar to automatically display point cloud after power-on/reboot. value refer to see[1.2 LiDAR Working Status](#12-LiDAR-Working-Status).<br/> 0: default value, IDLE <br/>1: SAMPLING <br/>2: IDLE<br/> **Note**: This parameter will be saved to LiDAR flash, active after LiDAR reboot. The default  value is 0x00. | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x8000          | sn                    | 16       | uint8_t[16] | String type(Use '\0' padding for less than 16 bytes)<br/>LiDAR SN(Use '\0' padding for less than 16 bits) | 0x100: Y<br/>0x101: Y<br/>0x102: N          |
 | 0x8001          | product_info          | 64       | char[64]    | String type(Use '\0' padding for less than 64 bytes)<br/>LiDAR type + LiDAR production date<br/>E.g: "HAP 1990/01/25" | 0x100: N<br/>0x101: Y<br/>0x102: N         |
 | 0x8002          | version_app           | 4        | uint8_t[4]  | App firmware version number: aa.bb.cc.dd<br/>version_info[0]: aa<br/>version_info[1]: bb<br/>version_info[2]: cc<br/>version_info[3]: dd | 0x100: N<br/>0x101: Y<br/>0x102: N          |
